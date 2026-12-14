@@ -57,7 +57,7 @@ const PROJECTS = [
     year: "2026",
     duration: "3 sprints",
     billing: "CTFD • DOCKER • VPS LINUX • AGILE SCRUM • UML • GITLAB",
-    image: "images/projets/ctf-app.png",
+    image: "images/projets/ctf-app.jpg",
     imageFit: "landscape",
     gradient: "radial-gradient(circle at 50% 24%, #10B981 0%, #065F46 36%, #05221B 68%, #07080A 100%)",
     glowColor: "rgba(52, 211, 153, 0.36)",
@@ -94,7 +94,7 @@ const PROJECTS = [
     year: "2026",
     duration: "S2 • BUT 1",
     billing: "JAVA • JAVAFX • FXML • POO",
-    image: "images/projets/dominion.png",
+    image: "images/projets/dominion.jpg",
     imageFit: "landscape",
     gradient: "radial-gradient(circle at 50% 24%, #3B82F6 0%, #1E3A5F 36%, #0D1726 68%, #07080A 100%)",
     glowColor: "rgba(96, 165, 250, 0.36)",
@@ -198,11 +198,11 @@ const PROJECTS = [
     year: "2025",
     duration: "S1 • BUT 1",
     billing: "HTML • CSS • RECUEIL DE BESOINS • CONCEPTION",
-    image: "images/projets/escape.png",
+    image: "images/projets/escape.jpg",
     imageFit: "portrait",
     gallery: [
-      { src: "images/projets/escape-site.png", label: "Site web officiel", fit: "landscape" },
-      { src: "images/projets/escape.png", label: "Flyer Escape Game", fit: "portrait" }
+      { src: "images/projets/escape-site.jpg", label: "Site web officiel", fit: "landscape" },
+      { src: "images/projets/escape.jpg", label: "Flyer Escape Game", fit: "portrait" }
     ],
     gradient: "radial-gradient(circle at 50% 24%, #D97706 0%, #78350F 36%, #241106 68%, #07080A 100%)",
     glowColor: "rgba(251, 191, 36, 0.36)",
@@ -703,22 +703,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const topNav = document.getElementById("topNav");
   const cinemaCamera = document.getElementById("cinemaCamera");
 
-  function updateParallax() {
-    const scrollY = window.scrollY;
-    const roomHeight = cinemaRoom.offsetHeight - window.innerHeight;
-    const progress = roomHeight > 0 ? Math.min(Math.max(scrollY / roomHeight, 0), 1) : 0;
+  let cachedRoomHeight = 0;
+  let cachedRatioClamp = 1;
+  let isCinemaRoomVisible = true;
+  let lastSeatTransformProgress = -1;
 
-    topNav.classList.toggle("scrolled", scrollY > 50);
-
-    // Plafond de sécurité pour que le haut de la rangée 1 (13vh au repos)
-    // reste toujours sous le bord inférieur de l'écran blanc
+  function refreshCinemaMetrics() {
+    cachedRoomHeight = Math.max(0, cinemaRoom.offsetHeight - window.innerHeight);
     const screenBottomPx = cinemaScreen.getBoundingClientRect().bottom;
     const availableRisePx = Math.max(0, (window.innerHeight * 0.87) - screenBottomPx - 8);
-    const maxFrontRiseVh = Math.min(18, (availableRisePx / window.innerHeight) * 100);
-    const ratioClamp = maxFrontRiseVh / 18;
+    const maxFrontRiseVh = Math.min(18, (availableRisePx / (window.innerHeight || 1)) * 100);
+    cachedRatioClamp = maxFrontRiseVh / 18;
+    lastSeatTransformProgress = -1;
+  }
+
+  function updateParallax() {
+    const scrollY = window.scrollY;
+    topNav.classList.toggle("scrolled", scrollY > 50);
+
+    // Si on est descendu bien après la salle 1, ne plus recalculer les fauteuils
+    if (!isCinemaRoomVisible && lastSeatTransformProgress === 1) return;
+
+    const progress = cachedRoomHeight > 0 ? Math.min(Math.max(scrollY / cachedRoomHeight, 0), 1) : 0;
+    if (Math.abs(progress - lastSeatTransformProgress) < 0.001) return;
+    lastSeatTransformProgress = progress;
 
     rowElements.forEach(rowEl => {
-      const maxRise = parseFloat(rowEl.dataset.maxRise) * ratioClamp;
+      const maxRise = parseFloat(rowEl.dataset.maxRise) * cachedRatioClamp;
       const scaleBoost = parseFloat(rowEl.dataset.scaleBoost);
       const riseVh = progress * maxRise;
       const scale = 1 + progress * scaleBoost;
@@ -727,8 +738,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  refreshCinemaMetrics();
   window.addEventListener("scroll", updateParallax, { passive: true });
-  window.addEventListener("resize", updateParallax, { passive: true });
+  window.addEventListener("resize", () => {
+    refreshCinemaMetrics();
+    updateParallax();
+  }, { passive: true });
   updateParallax();
 
   /* ========================================================================
@@ -742,9 +757,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const SCREEN_REEL_ITEMS = [
     { projectId: "volley-app", title: "VOLLEY APP & IA", image: "images/projets/volley-app.png" },
-    { projectId: "ctf-agile", title: "PLATEFORME CTF", image: "images/projets/ctf-app.png" },
-    { projectId: "dominion-seaside", title: "DOMINION SEASIDE", image: "images/projets/dominion.png" },
-    { projectId: "scofield-escape", title: "SCOFIELD ESCAPE", image: "images/projets/escape-site.png" }
+    { projectId: "ctf-agile", title: "PLATEFORME CTF", image: "images/projets/ctf-app.jpg" },
+    { projectId: "dominion-seaside", title: "DOMINION SEASIDE", image: "images/projets/dominion.jpg" },
+    { projectId: "scofield-escape", title: "SCOFIELD ESCAPE", image: "images/projets/escape-site.jpg" }
   ];
 
   if (cinemaScreen && screenReelEl && screenReelDotsEl) {
@@ -816,11 +831,32 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    function stopReelTimer() {
+      if (reelTimerId) {
+        clearInterval(reelTimerId);
+        reelTimerId = null;
+      }
+    }
+
     function restartReelTimer() {
-      if (reelTimerId) clearInterval(reelTimerId);
+      stopReelTimer();
+      if (!isCinemaRoomVisible || document.hidden) return;
       reelTimerId = setInterval(() => {
         showReelSlide(activeReelIndex + 1);
       }, 4600);
+    }
+
+    if ("IntersectionObserver" in window && cinemaRoom) {
+      const cinemaObs = new IntersectionObserver((entries) => {
+        isCinemaRoomVisible = entries[0].isIntersecting;
+        cinemaRoom.classList.toggle("is-offscreen", !isCinemaRoomVisible);
+        if (isCinemaRoomVisible) {
+          restartReelTimer();
+        } else {
+          stopReelTimer();
+        }
+      }, { rootMargin: "80px 0px" });
+      cinemaObs.observe(cinemaRoom);
     }
 
     if (screenNowPlayingBtn) {
@@ -1032,7 +1068,7 @@ setTimeout(() => {
         <div class="poster-mat">
           <div class="poster-screen">
             <div class="poster-art" style="background: ${project.gradient};">
-              ${project.image ? `<img class="poster-photo ${project.imageFit === "landscape" ? "is-landscape" : "is-portrait"}" data-project-id="${project.id}" src="${project.image}" alt="" onerror="this.remove()">` : ""}
+              ${project.image ? `<img class="poster-photo ${project.imageFit === "landscape" ? "is-landscape" : "is-portrait"}" data-project-id="${project.id}" src="${project.image}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
               ${project.artSvg || ""}
             </div>
             <div class="poster-vignette"></div>
@@ -1418,7 +1454,7 @@ setTimeout(() => {
         <!-- Écran encastré lumineux -->
         <div class="cab-monitor-housing">
           <div class="cab-monitor" style="background: ${passion.screenBg};">
-            ${passion.image ? `<img class="cab-monitor-photo${passion.imageBlur ? " is-blurred" : ""}${passion.imageIsLogo ? " is-logo" : ""}" src="${passion.image}" alt="" onerror="this.remove()">` : ""}
+            ${passion.image ? `<img class="cab-monitor-photo${passion.imageBlur ? " is-blurred" : ""}${passion.imageIsLogo ? " is-logo" : ""}" src="${passion.image}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
             <div class="cab-monitor-scanlines" aria-hidden="true"></div>
             <div class="cab-monitor-hud">
               <span>1UP</span>
@@ -2060,9 +2096,20 @@ setTimeout(() => {
     }
   });
 
+  let isHallVisible = false;
+
   if (posterSlideState.size > 0) {
+    if ("IntersectionObserver" in window && hallSection) {
+      const hallObs = new IntersectionObserver((entries) => {
+        isHallVisible = entries[0].isIntersecting;
+      }, { rootMargin: "120px 0px" });
+      hallObs.observe(hallSection);
+    } else {
+      isHallVisible = true;
+    }
+
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !isHallVisible) return;
       PROJECTS.forEach(p => {
         if (!posterSlideState.has(p.id)) return;
         const nextIdx = (posterSlideState.get(p.id) + 1) % p.gallery.length;
@@ -2321,30 +2368,34 @@ setTimeout(() => {
     return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   }
 
-  function getRoomBounds(index) {
-    const el = roomSections[index];
+  const arcadeSectionEl = document.getElementById("passions");
+  if ("IntersectionObserver" in window && arcadeSectionEl) {
+    const arcadeObs = new IntersectionObserver((entries) => {
+      arcadeSectionEl.classList.toggle("is-offscreen", !entries[0].isIntersecting);
+    }, { rootMargin: "120px 0px" });
+    arcadeObs.observe(arcadeSectionEl);
+  }
+
+  let cachedRoomBounds = [];
+
+  function refreshRoomBounds() {
     const maxY = getMaxDocScrollY();
-    if (!el) return { top: 0, bottom: 0 };
+    const fullViewport = isFullViewportRoomMode();
+    cachedRoomBounds = roomSections.map((el, index) => {
+      if (!el || index === 0) return { top: 0, bottom: 0 };
+      const elTop = Math.round(el.getBoundingClientRect().top + window.scrollY);
+      const top = Math.min(maxY, Math.max(0, elTop));
+      if (fullViewport) return { top, bottom: top };
+      if (index === roomSections.length - 1) return { top, bottom: maxY };
+      const elBottom = elTop + el.offsetHeight;
+      const bottom = Math.min(maxY, Math.max(top, Math.round(elBottom - window.innerHeight)));
+      return { top, bottom };
+    });
+  }
 
-    if (index === 0) {
-      return { top: 0, bottom: 0 };
-    }
-
-    const elTop = Math.round(el.getBoundingClientRect().top + window.scrollY);
-    // En mode 100vh plein écran, chaque salle commence pile en haut de la fenêtre (0px de salle voisine visible)
-    const top = Math.min(maxY, Math.max(0, elTop));
-
-    if (isFullViewportRoomMode()) {
-      return { top, bottom: top };
-    }
-
-    if (index === roomSections.length - 1) {
-      return { top, bottom: maxY };
-    }
-
-    const elBottom = elTop + el.offsetHeight;
-    const bottom = Math.min(maxY, Math.max(top, Math.round(elBottom - window.innerHeight)));
-    return { top, bottom };
+  function getRoomBounds(index) {
+    if (!cachedRoomBounds.length) refreshRoomBounds();
+    return cachedRoomBounds[index] || { top: 0, bottom: 0 };
   }
 
   function getCurrentRoomIndex() {
@@ -2552,6 +2603,7 @@ setTimeout(() => {
   window.addEventListener("resize", () => {
     clearTimeout(roomResizeTimer);
     roomResizeTimer = setTimeout(() => {
+      refreshRoomBounds();
       if (isFullViewportRoomMode() && !isRoomScrolling && !isAnyOverlayOpen()) {
         const { top } = getRoomBounds(activeRoomIdx);
         window.scrollTo({ top, behavior: "instant" });
@@ -2560,5 +2612,6 @@ setTimeout(() => {
     }, 120);
   }, { passive: true });
 
+  refreshRoomBounds();
   updateRoomIndicators();
 });
