@@ -1,0 +1,11 @@
+# Fichiers sources / références non utilisés en production
+films/
+volley-montagne/
+hall.jpg
+salle_boissons.jpg
+salle_jeux.jpeg
+GANTT_FESTIVAL.pdf
+
+# Système
+.DS_Store
+Thumbs.db

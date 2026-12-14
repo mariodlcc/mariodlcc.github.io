@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mario Dulic | Portfolio Cinéma, BUT Informatique</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Rideau noir de transition lors du passage par une porte -->
+  <div class="door-transition-curtain" id="doorCurtain" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       BARRE DE NAVIGATION MINIMALE
+       ======================================================================== -->
+  <header class="top-nav" id="topNav">
+    <a href="#cinema-room" class="nav-brand">
+      <span class="nav-dot"></span>
+      <span>MARIO DULIC</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <ul class="nav-links">
+        <li><a href="#cinema-room">Salle</a></li>
+        <li><a href="#projets">À l'affiche</a></li>
+        <li><a href="#passions">Passions</a></li>
+        <li><a href="#profil">Profil</a></li>
+        <li><button type="button" class="nav-cv-pill" id="navCvBtn">CV (PDF)</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Repère discret des 4 salles sur le bord droit (desktop) -->
+  <aside class="room-rail" id="roomRail" aria-label="Navigation rapide entre les salles">
+    <button type="button" class="room-rail-dot is-active" data-room-target="#cinema-room" aria-label="Aller à la salle de projection" aria-current="true">
+      <span class="room-rail-label">Salle</span>
+    </button>
+    <button type="button" class="room-rail-dot" data-room-target="#projets" aria-label="Aller au hall À l'affiche">
+      <span class="room-rail-label">À l'affiche</span>
+    </button>
+    <button type="button" class="room-rail-dot" data-room-target="#passions" aria-label="Aller à la salle d'arcade Passions">
+      <span class="room-rail-label">Passions</span>
+    </button>
+    <button type="button" class="room-rail-dot" data-room-target="#profil" aria-label="Aller à la confiserie Profil">
+      <span class="room-rail-label">Profil</span>
+    </button>
+  </aside>
+
+  <!-- ========================================================================
+       1. SALLE DE PROJECTION (#cinema-room — PERSPECTIVE 3D UNIFIÉE)
+       ======================================================================== -->
+  <section id="cinema-room">
+    <div class="cinema-viewport" id="cinemaViewport">
+      <div class="cinema-camera" id="cinemaCamera">
+
+        <!-- 1. Plafond trapézoïdal -->
+        <div class="theater-ceiling" aria-hidden="true">
+          <div class="ceiling-grid"></div>
+          <div class="spotlights-rail left">
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+          </div>
+          <div class="spotlights-rail right">
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+            <span class="recessed-spot"></span>
+          </div>
+        </div>
+
+<!-- 2. Mur latéral GAUCHE -->
+        <div class="side-wall left">
+          <div class="wall-speaker" aria-hidden="true"></div>
+        </div>
+
+        <!-- 3. Mur latéral DROIT -->
+        <div class="side-wall right">
+          <div class="wall-speaker" aria-hidden="true"></div>
+        </div>
+
+        <!-- 4. Mur du FOND : Porte gauche + Rideaux + Écran + Porte droite -->
+        <div class="back-wall" id="backWall">
+          <div class="door-unit left" role="button" tabindex="0" data-side="left" data-target="#projets" aria-label="Sortir vers les projets">
+            <div class="exit-box">
+              <span class="exit-word">SORTIE</span>
+              <span class="exit-dest">← PROJETS</span>
+            </div>
+            <div class="door-frame-recess">
+              <div class="door-corridor-glow"></div>
+              <div class="door-leaf"></div>
+            </div>
+            <div class="door-floor-led"></div>
+          </div>
+
+          <div class="back-wall-curtain left" aria-hidden="true"></div>
+
+          <div class="screen-column">
+            <div class="cinema-screen" id="cinemaScreen">
+              <!-- Bande-annonce en boucle des projets (calque arrière-plan) -->
+              <div class="screen-reel" id="screenReel" aria-hidden="true"></div>
+
+              <!-- Voile cinématographique + faisceau de projecteur + grain 35mm -->
+              <div class="screen-reel-scrim" aria-hidden="true"></div>
+              <div class="screen-projector-beam" aria-hidden="true"></div>
+              <div class="screen-grain" aria-hidden="true"></div>
+
+              <!-- Repères de cadrage caméra dans les 4 angles -->
+              <span class="screen-corner tl" aria-hidden="true"></span>
+              <span class="screen-corner tr" aria-hidden="true"></span>
+              <span class="screen-corner bl" aria-hidden="true"></span>
+              <span class="screen-corner br" aria-hidden="true"></span>
+
+              <!-- Bande cinémascope haute -->
+              <div class="screen-letterbox top" aria-hidden="true">
+                <span class="screen-meta-tag"><span class="screen-rec-dot"></span> SÉANCE EN COURS • 35MM</span>
+                <span class="screen-reel-counter" id="screenReelCounter">BOBINE 01 / 04</span>
+              </div>
+
+              <!-- Carton de générique principal -->
+              <div class="screen-credits">
+                <span class="screen-badge">● 2E ANNÉE BUT INFORMATIQUE (IAMSI) • RECHERCHE STAGE</span>
+                <h1 class="screen-title">MARIO DULIC</h1>
+                <p class="screen-subtitle">Développement Web, Logiciel &amp; Systèmes d'Information</p>
+
+                <div class="screen-actions">
+                  <a href="#projets" class="btn-screen-dark">
+                    <span>Explorer les projets</span>
+                    <span aria-hidden="true">↓</span>
+                  </a>
+                  <a href="#profil" class="btn-screen-outline">
+                    <span>Mon Profil &amp; CV</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Bande cinémascope basse : projet en cours de projection + sélecteurs -->
+              <div class="screen-letterbox bottom">
+                <button type="button" class="screen-now-playing" id="screenNowPlaying" aria-label="Voir le projet en cours de projection">
+                  <span class="screen-np-label">EN PROJECTION</span>
+                  <span class="screen-np-title" id="screenReelTitle">VOLLEY APP &amp; IA</span>
+                </button>
+                <div class="screen-reel-dots" id="screenReelDots" role="tablist" aria-label="Changer l'aperçu projeté"></div>
+              </div>
+            </div>
+            <div class="screen-stage-base" aria-hidden="true"></div>
+          </div>
+
+          <div class="back-wall-curtain right" aria-hidden="true"></div>
+
+          <div class="door-unit right" role="button" tabindex="0" data-side="right" data-target="#profil" aria-label="Sortir vers le profil et CV">
+            <div class="exit-box">
+              <span class="exit-word">SORTIE</span>
+              <span class="exit-dest">PROFIL →</span>
+            </div>
+            <div class="door-frame-recess">
+              <div class="door-corridor-glow"></div>
+              <div class="door-leaf"></div>
+            </div>
+            <div class="door-floor-led"></div>
+          </div>
+        </div>
+
+        <!-- 5. Sol fixe relié aux murs et à l'estrade -->
+        <div class="theater-floor" aria-hidden="true"></div>
+
+        <!-- 6. Les 6 rangées de fauteuils en perspective -->
+        <div class="seats-container" id="seatsContainer" aria-hidden="true"></div>
+
+        <!-- Indication discrète de scroll -->
+        <a href="#projets" class="scroll-hint">Défiler vers le hall ↓</a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. HALL D'EXPOSITION : À L'AFFICHE (#projets)
+       ======================================================================== -->
+  <main class="hall-section" id="projets">
+    <!-- Couloir complet : plafond + boiserie + tableaux + plinthe + banquettes + sol solidaires -->
+    <div class="hall-wall" id="hallWall">
+      <!-- En-tête fixe flottant au-dessus du mur qui défile -->
+      <div class="hall-header-overlay">
+        <div class="hall-inner">
+          <header class="hall-header">
+            <div class="hall-title-block">
+              <span class="section-kicker">Hall d'exposition • Programmation</span>
+              <h2 class="section-title">À L'AFFICHE</h2>
+            </div>
+
+            <div class="filter-pills" role="tablist" aria-label="Filtrer les projets">
+              <button type="button" class="filter-pill active" data-filter="all" id="filterAllBtn">Tous (8)</button>
+              <button type="button" class="filter-pill" data-filter="web">Web</button>
+              <button type="button" class="filter-pill" data-filter="logiciel">Logiciel</button>
+              <button type="button" class="filter-pill" data-filter="bdd">BDD &amp; Gestion</button>
+            </div>
+          </header>
+        </div>
+      </div>
+
+      <!-- Flèches latérales flottantes sur les bords d'écran -->
+      <div class="hall-corridor-stage" id="hallCorridorStage">
+        <button type="button" class="hall-nav-btn hall-nav-prev" id="hallPrevBtn" aria-label="Avancer vers la gauche dans le couloir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Bloc architectural unique scrollable : plafond + mur + tableaux + banquettes + sol moquette -->
+        <div class="hall-corridor-viewport" id="hallViewport" tabindex="0" aria-label="Couloir des affiches de projets — utilisez les flèches pour vous déplacer">
+          <div class="hall-wall-track" id="hallWallTrack">
+            <!-- 1. Plafond suspendu solidaire des travées -->
+            <div class="hall-ceiling" aria-hidden="true">
+              <div class="hall-ceiling-vents"></div>
+              <div class="hall-ceiling-trim"></div>
+            </div>
+
+            <!-- 2. Mur en boiserie noyer + tableaux ancrés + plinthe + banquettes -->
+            <div class="hall-wall-body">
+              <div class="posters-grid" id="postersGrid"></div>
+              <div class="hall-baseboard" aria-hidden="true"></div>
+              <div class="hall-benches-row" id="hallBenchesRow" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="hall-nav-btn hall-nav-next" id="hallNextBtn" aria-label="Avancer vers la droite dans le couloir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sol moquette géométrique en vraie perspective 3D (synchronisé 1:1 au ras de la plinthe) -->
+      <div class="hall-carpet" aria-hidden="true">
+        <div class="hall-carpet-plane" id="hallCarpetPlane"></div>
+        <div class="hall-carpet-glow"></div>
+      </div>
+
+      <!-- Repère discret de position dans le couloir -->
+      <div class="hall-corridor-status" id="hallCorridorStatus" aria-live="polite">
+        <span class="corridor-counter" id="hallCorridorCounter">01 / 06</span>
+        <div class="corridor-dots" id="hallCorridorDots" role="group" aria-label="Position dans le couloir"></div>
+      </div>
+
+      <!-- Vignettes atmosphériques fixes sur les bords et le bas de la moquette -->
+      <div class="hall-room-vignette" aria-hidden="true"></div>
+      <div class="hall-carpet-vignette" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       3. SALLE DE JEUX / ARCADE : PASSIONS (#passions — INSPIRÉ DE SALLE_JEUX.JPEG)
+       ======================================================================== -->
+  <section class="arcade-section" id="passions">
+    <!-- Plafond industriel sombre avec câbles et tubes néons ambre suspendus -->
+    <div class="arcade-ceiling" aria-hidden="true">
+      <div class="arcade-truss-lines"></div>
+      <div class="arcade-led-tubes">
+        <span class="arcade-led-tube"></span>
+        <span class="arcade-led-tube"></span>
+        <span class="arcade-led-tube"></span>
+        <span class="arcade-led-tube"></span>
+      </div>
+    </div>
+
+    <!-- Mur en brique noire industrielle, enseigne néon et rangée de 4 bornes d'arcade -->
+    <div class="arcade-room">
+      <div class="arcade-brick-wall" aria-hidden="true"></div>
+      <div class="arcade-pillar left" aria-hidden="true"></div>
+      <div class="arcade-pillar right" aria-hidden="true"></div>
+
+      <div class="arcade-inner">
+        <header class="arcade-header">
+          <div>
+            <span class="section-kicker arcade-kicker">Espace Arcade • Hors-Séance</span>
+            <h2 class="section-title arcade-title">MES PASSIONS</h2>
+          </div>
+
+          <div class="arcade-neon-cluster" aria-hidden="true">
+            <span class="arcade-neon-sign">GAME ROOM</span>
+          </div>
+        </header>
+
+        <!-- Rangée principale : Porte gauche (Projets) + 4 bornes d'arcade + Porte droite (Profil) -->
+        <div class="arcade-stage-row">
+          <div class="room-door room-door-arcade left" role="button" tabindex="0" data-side="left" data-target="#projets" aria-label="Sortir vers les projets">
+            <div class="room-door-sign">
+              <span class="room-door-word">SORTIE</span>
+              <span class="room-door-dest">← PROJETS</span>
+            </div>
+            <div class="room-door-frame">
+              <div class="room-door-glow"></div>
+              <div class="room-door-leaf">
+                <span class="room-door-window" aria-hidden="true"></span>
+                <span class="room-door-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="room-door-led" aria-hidden="true"></div>
+          </div>
+
+          <!-- 4 bornes d'arcade générées depuis PASSIONS dans script.js -->
+          <div class="arcade-cabinets-grid" id="arcadeCabinetsGrid"></div>
+
+          <div class="room-door room-door-arcade right" role="button" tabindex="0" data-side="right" data-target="#profil" aria-label="Sortir vers le profil">
+            <div class="room-door-sign">
+              <span class="room-door-word">SORTIE</span>
+              <span class="room-door-dest">PROFIL →</span>
+            </div>
+            <div class="room-door-frame">
+              <div class="room-door-glow"></div>
+              <div class="room-door-leaf">
+                <span class="room-door-window" aria-hidden="true"></span>
+                <span class="room-door-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="room-door-led" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sol en damier graphique ambre / anthracite en perspective 3D (salle_jeux.jpeg) -->
+    <div class="arcade-floor" aria-hidden="true">
+      <div class="arcade-floor-plane"></div>
+      <div class="arcade-floor-reflections"></div>
+      <div class="arcade-floor-vignette"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. CONFISERIE CINÉMA : PROFIL, PARCOURS, LANGUES & COMPÉTENCES (#profil)
+       ======================================================================== -->
+  <section class="profile-section concession-section" id="profil">
+    <div class="concession-room-stage" id="concessionStage">
+
+      <!-- PLAN Z-4 (AVANT-PLAN SUPÉRIEUR) : Rampe LED linéaire suspendue au plafond -->
+      <div class="concession-led-rig" data-depth="1.15" aria-hidden="true">
+        <div class="concession-cables">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="concession-led-bar">
+          <span class="led-clamp"></span>
+          <span class="led-clamp"></span>
+          <span class="led-clamp"></span>
+          <span class="led-clamp"></span>
+        </div>
+      </div>
+
+      <!-- PLAN Z-0 : Plafond haut gris-bleu mat (salle_boissons.jpg) -->
+      <div class="concession-ceiling" aria-hidden="true">
+        <div class="concession-ceiling-spots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
+      <!-- PLAN Z-0 + Z-1 : Mur supérieur à tasseaux bois verticaux + 3 écrans TV fixés au mur -->
+      <div class="concession-upper-wall">
+        <div class="concession-slats" aria-hidden="true"></div>
+
+        <div class="concession-tv-row">
+          <div class="concession-tv">
+            <span class="tv-bracket left" aria-hidden="true"></span>
+            <span class="tv-bracket right" aria-hidden="true"></span>
+            <span class="tv-badge tv-badge-green">● STAGE DISPONIBLE</span>
+            <strong class="tv-main">Avril 2027 • 8 à 12 semaines</strong>
+            <span class="tv-sub">Web, Logiciel, Data/BDD, Mobile ou Fullstack</span>
+          </div>
+
+          <div class="concession-tv concession-tv-center">
+            <span class="tv-bracket left" aria-hidden="true"></span>
+            <span class="tv-bracket right" aria-hidden="true"></span>
+            <span class="tv-badge">GÉNÉRIQUE • À LA CARTE</span>
+            <h2 class="tv-title">PROFIL &amp; COMPÉTENCES</h2>
+            <span class="tv-sub">MARIO DULIC • 2<sup>e</sup> année BUT Informatique (IAMSI)</span>
+          </div>
+
+          <div class="concession-tv">
+            <span class="tv-bracket left" aria-hidden="true"></span>
+            <span class="tv-bracket right" aria-hidden="true"></span>
+            <span class="tv-badge">MONTPELLIER</span>
+            <strong class="tv-main">IUT Montpellier-Sète</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAN Z-2 : Porte gauche (Projets) + Grand comptoir 3D + Porte droite (Passions) -->
+      <div class="concession-counter-stage">
+        <div class="concession-back-slats" aria-hidden="true"></div>
+
+        <div class="concession-counter-row">
+          <div class="room-door room-door-concession left" role="button" tabindex="0" data-side="left" data-target="#projets" aria-label="Sortir vers les projets">
+            <div class="room-door-sign">
+              <span class="room-door-word">SORTIE</span>
+              <span class="room-door-dest">← PROJETS</span>
+            </div>
+            <div class="room-door-frame">
+              <div class="room-door-glow"></div>
+              <div class="room-door-leaf">
+                <span class="room-door-handle" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="room-door-led" aria-hidden="true"></div>
+          </div>
+
+          <div class="concession-counter-wrap">
+          <!-- Épaisseur supérieure 3D de la coque ivoire -->
+          <div class="concession-shell-roof" aria-hidden="true"></div>
+
+          <div class="concession-shell">
+            <div class="concession-facade">
+
+              <!-- RAYON 1 : PROFIL -->
+              <div class="concession-bay concession-bay-profile">
+                <h3 class="bay-sign">PROFIL</h3>
+                <div class="concession-showcase profile-showcase" role="button" tabindex="0" data-bay="profil" aria-label="Explorer les détails du profil">
+                  <div class="showcase-inner-light" aria-hidden="true"></div>
+                  <div class="showcase-glass-glare" aria-hidden="true"></div>
+                  <div class="menu-poster-card">
+                    <img class="profile-avatar-thumb" src="images/profil.jpg" alt="Photo de Mario Dulic" onerror="this.remove()">
+                    <div class="menu-poster-copy">
+                      <span class="menu-poster-kicker">STAGE • MONTPELLIER</span>
+                      <strong>2<sup>e</sup> ANNÉE BUT</strong>
+                      <span>Parcours IAMSI • IUT Montpellier-Sète</span>
+                    </div>
+                  </div>
+                  <p class="concession-bio-lead">
+                    Étudiant en informatique à Montpellier, intéressé par le développement web, logiciel et les bases de données.
+                  </p>
+                  <p class="concession-bio-text">
+                    J'aime travailler en équipe, construire des projets concrets et apprendre de nouvelles technos.
+                  </p>
+                  <span class="showcase-detail-cue" aria-hidden="true">VOIR DÉTAILS +</span>
+                </div>
+              </div>
+
+              <!-- RAYON 2 : PARCOURS (UNE ENTRÉE PAR FORMATION / EXPÉRIENCE) -->
+              <div class="concession-bay concession-bay-journey">
+                <h3 class="bay-sign">PARCOURS</h3>
+                <div class="concession-showcase glass-showcase parcours-compact-showcase" role="button" tabindex="0" data-bay="parcours" aria-label="Explorer les détails du parcours">
+                  <div class="showcase-inner-light" aria-hidden="true"></div>
+                  <div class="showcase-door-mullion" aria-hidden="true"></div>
+                  <div class="showcase-glass-glare" aria-hidden="true"></div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">2025 / 2027</span>
+                    <strong class="shelf-title">BUT Informatique (IAMSI)</strong>
+                    <span class="shelf-desc">IUT Montpellier-Sète</span>
+                  </div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">2022 / 2025</span>
+                    <strong class="shelf-title">Baccalauréat Général</strong>
+                    <span class="shelf-desc">Lycée Joffre • Mention Bien • Maths &amp; NSI</span>
+                  </div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">Club &amp; jeunes</span>
+                    <strong class="shelf-title">Arbitre de volley-ball</strong>
+                  </div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">Depuis 2025</span>
+                    <strong class="shelf-title">Curateur de paroles (Musixmatch)</strong>
+                  </div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">Sept. 2026</span>
+                    <strong class="shelf-title">Bénévole Beer Love Fest</strong>
+                  </div>
+                  <div class="glass-shelf compact-shelf">
+                    <span class="shelf-year">Été 2025</span>
+                    <strong class="shelf-title">Employé de marché fruits &amp; légumes</strong>
+                  </div>
+                  <span class="showcase-detail-cue" aria-hidden="true">VOIR DÉTAILS +</span>
+                </div>
+              </div>
+
+              <!-- RAYON 3 : LANGUES -->
+              <div class="concession-bay concession-bay-langs">
+                <h3 class="bay-sign">LANGUES</h3>
+                <div class="concession-showcase cooler-showcase" role="button" tabindex="0" data-bay="langues" aria-label="Explorer les détails des langues">
+                  <div class="showcase-inner-light cooler-light" aria-hidden="true"></div>
+                  <div class="showcase-glass-glare" aria-hidden="true"></div>
+                  <div class="lang-shelf">
+                    <div class="lang-head">
+                      <strong>Français</strong>
+                      <span class="lang-level">C2</span>
+                    </div>
+                    <span class="lang-note">Langue maternelle</span>
+                    <div class="lang-bar"><span style="width: 100%;"></span></div>
+                  </div>
+
+                  <div class="lang-shelf">
+                    <div class="lang-head">
+                      <strong>Anglais</strong>
+                      <span class="lang-level">B1</span>
+                    </div>
+                    <span class="lang-note">Technique &amp; courant</span>
+                    <div class="lang-bar"><span style="width: 60%;"></span></div>
+                  </div>
+                  <span class="showcase-detail-cue" aria-hidden="true">VOIR DÉTAILS +</span>
+                </div>
+              </div>
+
+              <!-- RAYON 4 : COMPÉTENCES (PRÉSENTOIR RÉTRO-ÉCLAIRÉ 3 ÉTAGÈRES FAÇON POPCORN) -->
+              <div class="concession-bay concession-bay-skills">
+                <h3 class="bay-sign">COMPÉTENCES</h3>
+                <div class="concession-showcase popcorn-showcase" role="button" tabindex="0" data-bay="competences" aria-label="Explorer les détails des compétences">
+                  <div class="showcase-inner-light popcorn-light" aria-hidden="true"></div>
+                  <div class="showcase-glass-glare" aria-hidden="true"></div>
+                  <div class="popcorn-tier tier-amber">
+                    <span class="tier-label">Langages &amp; Dev</span>
+                    <div class="tier-items">
+                      <span class="skill-cup">Java</span>
+                      <span class="skill-cup">SQL / PL-SQL</span>
+                      <span class="skill-cup">JavaScript</span>
+                      <span class="skill-cup">TypeScript</span>
+                      <span class="skill-cup">PHP</span>
+                      <span class="skill-cup">Python</span>
+                      <span class="skill-cup">C</span>
+                    </div>
+                  </div>
+
+                  <div class="popcorn-tier tier-crimson">
+                    <span class="tier-label">Web, Archi &amp; Systèmes</span>
+                    <div class="tier-items">
+                      <span class="skill-cup">HTML / CSS</span>
+                      <span class="skill-cup">React / Next.js</span>
+                      <span class="skill-cup">JavaFX</span>
+                      <span class="skill-cup">MVC / PDO</span>
+                      <span class="skill-cup">Linux / VPS</span>
+                      <span class="skill-cup">Docker / CTFd</span>
+                    </div>
+                  </div>
+
+                  <div class="popcorn-tier tier-ivory">
+                    <span class="tier-label">BDD, Gestion &amp; Outils</span>
+                    <div class="tier-items">
+                      <span class="skill-cup">Oracle SQL</span>
+                      <span class="skill-cup">Supabase</span>
+                      <span class="skill-cup">MariaDB</span>
+                      <span class="skill-cup">Looping</span>
+                      <span class="skill-cup">Git / GitLab</span>
+                      <span class="skill-cup">Trello / Agile</span>
+                    </div>
+                  </div>
+                  <span class="showcase-detail-cue" aria-hidden="true">VOIR DÉTAILS +</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Plinthe basse du comptoir ancrée sur le parquet -->
+          <div class="concession-counter-plinth" aria-hidden="true"></div>
+          </div>
+
+          <div class="room-door room-door-concession right" role="button" tabindex="0" data-side="right" data-target="#passions" aria-label="Sortir vers les passions">
+            <div class="room-door-sign">
+              <span class="room-door-word">SORTIE</span>
+              <span class="room-door-dest">PASSIONS →</span>
+            </div>
+            <div class="room-door-frame">
+              <div class="room-door-glow"></div>
+              <div class="room-door-leaf">
+                <span class="room-door-handle" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="room-door-led" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLANS Z-3 & Z-4 : Sol parquet chêne en perspective 3D + 2 îlots volumétriques décalés -->
+      <div class="concession-floor-stage">
+        <!-- Sol parquet 3D projeté -->
+        <div class="concession-parquet-viewport" aria-hidden="true">
+          <div class="concession-parquet-plane" id="concessionParquetPlane"></div>
+          <div class="concession-sunbeams" id="concessionSunbeams"></div>
+        </div>
+        <div class="concession-floor-vignette" aria-hidden="true"></div>
+
+        <!-- 2 îlots 3D posés sur le parquet à deux profondeurs différentes -->
+        <div class="concession-islands">
+          <!-- PLAN Z-3 : Îlot gauche (légèrement plus reculé sur le parquet) -->
+          <div class="concession-island-slot slot-back" data-depth="0.78">
+            <div class="concession-island island-back">
+              <div class="island-top-deck">
+                <div class="island-rim-head">
+                  <span class="island-kicker">Comptoir Candidature</span>
+                  <strong class="island-title">Stage 2<sup>e</sup> année BUT • Avril 2027</strong>
+                </div>
+              </div>
+              <div class="island-drum-body island-drum-centered">
+                <div class="island-sun-wash" aria-hidden="true"></div>
+                <div class="island-cv-actions">
+                  <button type="button" class="btn-concession-cv" id="profileCvBtn">
+                    <span>Télécharger mon CV (PDF)</span>
+                  </button>
+                  <button type="button" class="btn-concession-cv-secondary" id="profileViewCvBtn">
+                    <span>Voir le CV</span>
+                  </button>
+                </div>
+              </div>
+              <div class="island-plinth">
+                <div class="island-glow-base" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="island-contact-ao" aria-hidden="true"></div>
+            <div class="island-floor-shadow" aria-hidden="true"></div>
+          </div>
+
+          <!-- PLAN Z-4 : Îlot droit (premier plan, plus proche de la caméra) -->
+          <div class="concession-island-slot slot-front" data-depth="1.05">
+            <div class="concession-island island-front">
+              <div class="island-top-deck">
+                <div class="island-rim-head">
+                  <span class="island-kicker">Comptoir Contact</span>
+                </div>
+              </div>
+              <div class="island-drum-body">
+                <div class="island-sun-wash" aria-hidden="true"></div>
+                <div class="island-contact-row">
+                  <button type="button" class="contact-chip island-chip island-chip-email" id="copyEmailBtn" data-email="mario.dulic@etu.umontpellier.fr">
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                      <polyline points="3 7 12 13 21 7"></polyline>
+                    </svg>
+                    <span>mario.dulic@etu.umontpellier.fr</span>
+                  </button>
+                  <button type="button" class="contact-chip island-chip island-chip-phone" id="copyPhoneBtn" data-phone="06 52 13 17 06">
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>06 52 13 17 06</span>
+                  </button>
+                  <a href="https://github.com/mariodlcc" target="_blank" rel="noopener noreferrer" class="contact-chip island-chip island-chip-social">GitHub ↗</a>
+                  <a href="https://www.linkedin.com/in/mario-dulic-69a4183aa/" target="_blank" rel="noopener noreferrer" class="contact-chip island-chip island-chip-social">LinkedIn ↗</a>
+                </div>
+              </div>
+              <div class="island-plinth">
+                <div class="island-glow-base" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="island-contact-ao" aria-hidden="true"></div>
+            <div class="island-floor-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>MARIO DULIC • BUT Informatique à l'IUT Montpellier-Sète</p>
+  </footer>
+
+  <!-- ========================================================================
+       MODALE FICHE TECHNIQUE PROJET
+       ======================================================================== -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" id="closeProjectModal" aria-label="Fermer">✕</button>
+      <div class="modal-trailer" id="modalTrailer"></div>
+      <div class="modal-trailer-bar" id="modalTrailerBar">
+        <div class="modal-trailer-caption">
+          <span class="trailer-badge" id="modalTrailerBadge">APERÇU</span>
+          <p class="trailer-text" id="modalTrailerText"></p>
+        </div>
+        <div class="modal-gallery-tabs" id="modalGalleryTabs"></div>
+      </div>
+      <div class="modal-content">
+        <div class="modal-meta">
+          <span id="modalContext"></span>
+          <span>•</span>
+          <span id="modalYear"></span>
+          <span>•</span>
+          <span id="modalDuration"></span>
+        </div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+
+        <div class="modal-grid">
+          <div class="modal-block">
+            <h4>Synopsis (Contexte &amp; Besoin)</h4>
+            <p id="modalSynopsis"></p>
+          </div>
+          <div class="modal-block">
+            <h4>Générique (Mon rôle exact)</h4>
+            <ul id="modalRoleList"></ul>
+          </div>
+        </div>
+
+        <div class="modal-block" style="margin-bottom: 1.5rem;">
+          <h4>Architecture &amp; Stack Technique</h4>
+          <div class="skill-list" id="modalStack"></div>
+        </div>
+
+        <div class="modal-actions">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-light" id="modalGithub">
+            <span>Voir sur GitHub ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE APERÇU CV INTÉGRÉ (PDF SANS OUVRIR D'ONGLET)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="cvPreviewModal" role="dialog" aria-modal="true" aria-labelledby="cvPreviewTitle">
+    <div class="modal-box cv-preview-modal-box">
+      <div class="cv-preview-header">
+        <div>
+          <span class="section-kicker" style="margin-bottom: 0.15rem;">Aperçu du document</span>
+          <h3 class="modal-title" id="cvPreviewTitle" style="font-size: 1.2rem; margin: 0;">CV de Mario Dulic</h3>
+        </div>
+        <div class="cv-preview-actions">
+          <a href="CV%20Mario%20Dulic.pdf" download="CV_Mario_Dulic.pdf" class="btn-primary-light cv-preview-download">Télécharger</a>
+          <button type="button" class="modal-close-btn cv-preview-close" id="closeCvPreviewModal" aria-label="Fermer">✕</button>
+        </div>
+      </div>
+      <div class="cv-preview-frame-wrap">
+        <iframe id="cvPreviewFrame" class="cv-preview-frame" title="CV de Mario Dulic (PDF)"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE CV (PDF)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="cvModal" role="dialog" aria-modal="true" aria-labelledby="cvTitle">
+    <div class="modal-box" style="max-width: 560px;">
+      <button type="button" class="modal-close-btn" id="closeCvModal" aria-label="Fermer">✕</button>
+      <div class="modal-content" style="text-align: center; padding: 2.75rem 2rem;">
+        <span class="section-kicker">Candidature Stage et Alternance • Avril 2027</span>
+        <h3 class="modal-title" id="cvTitle" style="font-size: 1.65rem;">CV de Mario Dulic</h3>
+        <p class="bio-text" style="margin-bottom: 1.75rem;">
+          2<sup>e</sup> année de BUT Informatique (parcours IAMSI) à l'IUT Montpellier-Sète, disponible 8 à 12 semaines à partir d'avril 2027.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+          <a href="CV%20Mario%20Dulic.pdf" download="CV_Mario_Dulic.pdf" class="btn-primary-light">Télécharger le PDF</a>
+          <a href="CV%20Mario%20Dulic.pdf" target="_blank" rel="noopener noreferrer" class="contact-chip">Ouvrir le PDF ↗</a>
+          <button type="button" class="contact-chip" id="closeCvSecondary">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ÉCRAN PLEIN ÉCRAN DE BORNE D'ARCADE (ZOOM INTERACTIF SUR UNE PASSION)
+       ======================================================================== -->
+  <div class="arcade-overlay" id="arcadeOverlay" role="dialog" aria-modal="true" aria-labelledby="arcadeScreenTitle" aria-hidden="true">
+    <div class="arcade-overlay-backdrop" id="arcadeOverlayBackdrop"></div>
+
+    <div class="arcade-fullscreen-frame" id="arcadeFullscreenFrame">
+      <!-- Cadre d'écran CRT / LCD avec reflet et scanlines -->
+      <div class="arcade-crt-bezel">
+        <div class="arcade-crt-glass">
+          <div class="arcade-crt-scanlines" aria-hidden="true"></div>
+          <div class="arcade-crt-flash" id="arcadeCrtFlash" aria-hidden="true"></div>
+
+          <!-- Bandeau HUD supérieur de la borne -->
+          <div class="arcade-hud-top">
+            <div class="arcade-hud-left">
+              <span class="hud-led-dot" aria-hidden="true"></span>
+              <span class="hud-slot" id="arcadeHudSlot">BORNE 01</span>
+              <span class="hud-sep" aria-hidden="true">•</span>
+              <span class="hud-passion-name" id="arcadeScreenTitle">PASSION</span>
+            </div>
+
+            <div class="arcade-hud-center" aria-hidden="true">
+              <span class="hud-score-label">HI-SCORE</span>
+              <span class="hud-score-val" id="arcadeHudScore">99420</span>
+            </div>
+
+            <div class="arcade-hud-right">
+              <button type="button" class="arcade-hud-switch" id="arcadePrevCabBtn" title="Borne précédente" aria-label="Borne précédente">◀ BORNE</button>
+              <button type="button" class="arcade-hud-switch" id="arcadeNextCabBtn" title="Borne suivante" aria-label="Borne suivante">BORNE ▶</button>
+              <button type="button" class="arcade-exit-btn" id="arcadeCloseBtn" aria-label="Quitter la borne">
+                <span>ESC</span>
+                <span aria-hidden="true">✕</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Onglets de niveaux sur l'écran de la borne -->
+          <div class="arcade-stage-tabs" id="arcadeStageTabs" role="tablist" aria-label="Écrans de la borne"></div>
+
+          <!-- Contenu dynamique de l'écran actif -->
+          <div class="arcade-screen-viewport" id="arcadeScreenViewport">
+            <div class="arcade-screen-content" id="arcadeScreenContent"></div>
+          </div>
+
+          <!-- Pupitre de contrôle interactif en bas de l'écran -->
+          <div class="arcade-controls-bar">
+            <div class="arcade-stick-group">
+              <div class="arcade-mini-stick" id="arcadeMiniStick" aria-hidden="true">
+                <span class="stick-shaft"></span>
+                <span class="stick-ball"></span>
+              </div>
+              <span class="arcade-key-hint">← → NAVIGUER • ↑ ↓ SÉLECTIONNER</span>
+            </div>
+
+            <div class="arcade-action-btns">
+              <button type="button" class="arcade-btn-action btn-a" id="arcadeBtnA">
+                <span class="btn-cap">A</span>
+                <span class="btn-label">SUIVANT</span>
+              </button>
+              <button type="button" class="arcade-btn-action btn-b" id="arcadeBtnB">
+                <span class="btn-cap">B</span>
+                <span class="btn-label">QUITTER</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE DÉTAIL VITRINE CONFISERIE (PROFIL / PARCOURS / LANGUES / COMPÉTENCES)
+       ======================================================================== -->
+  <div class="modal-backdrop concession-modal-backdrop" id="concessionModal" role="dialog" aria-modal="true" aria-labelledby="concessionModalTitle" aria-hidden="true">
+    <div class="modal-box concession-modal-box">
+      <div class="concession-modal-header">
+        <div class="concession-modal-heading">
+          <span class="concession-modal-kicker" id="concessionModalKicker">RAYON CONFISERIE</span>
+          <h3 class="concession-modal-title" id="concessionModalTitle">VITRINE</h3>
+        </div>
+        <div class="concession-modal-nav">
+          <button type="button" class="concession-modal-switch" id="concessionPrevBtn" aria-label="Vitrine précédente">◀</button>
+          <button type="button" class="concession-modal-switch" id="concessionNextBtn" aria-label="Vitrine suivante">▶</button>
+          <button type="button" class="modal-close-btn concession-modal-close" id="closeConcessionModal" aria-label="Fermer">✕</button>
+        </div>
+      </div>
+
+      <div class="concession-modal-tabs" id="concessionModalTabs" role="tablist" aria-label="Rayons de la confiserie"></div>
+
+      <div class="concession-modal-body" id="concessionModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg">Adresse e-mail copiée dans le presse-papiers !</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
