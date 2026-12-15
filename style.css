@@ -37,6 +37,7 @@
 
 html {
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
   background-color: var(--bg-hall);
   color: var(--text-primary);
   font-family: var(--font-ui);
@@ -46,6 +47,7 @@ html {
 
 body {
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   background-color: var(--bg-hall);
 }
 
@@ -5974,6 +5976,50 @@ button {
   .room-rail {
     display: none;
   }
+
+  #cinema-room {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .cinema-viewport {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .hall-section {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 560px;
+    scroll-margin-top: 0;
+  }
+
+  .hall-wall {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hall-corridor-stage,
+  .hall-corridor-viewport,
+  .hall-wall-track,
+  .hall-wall-body,
+  .posters-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .hall-wall-track,
+  .hall-wall-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hall-ceiling,
+  .hall-carpet {
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -6010,7 +6056,10 @@ button {
   }
 
   .cinema-screen {
-    padding: 1.25rem 1rem;
+    height: auto;
+    min-height: min(58dvh, 430px);
+    max-height: calc(100dvh - 150px);
+    padding: 2.3rem 1.05rem;
     border-width: 5px;
   }
 
@@ -6019,7 +6068,9 @@ button {
   }
 
   .poster-bay {
-    padding-top: 11.4rem;
+    height: 100%;
+    align-items: center;
+    padding: 9.2rem calc(var(--poster-gap) / 2) 3.8rem;
   }
 
   .hall-wall-body::before {
@@ -6087,32 +6138,139 @@ button {
   }
 
   .top-nav {
-    padding: 0.85rem 1.2rem;
+    padding: 0.7rem 1rem;
+    gap: 0.75rem;
   }
 
   .nav-links {
-    gap: 0.9rem;
+    gap: 0.65rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-links li {
+    flex-shrink: 0;
   }
 }
 
 @media (max-width: 640px) {
+  .top-nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0.55rem 0.85rem;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .top-nav nav {
+    width: 100%;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+
+  .nav-links a,
+  .nav-links button {
+    font-size: 0.74rem;
+    padding: 0.38rem 0.45rem;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .screen-badge {
+    font-size: 0.6rem;
+    padding: 0.24rem 0.58rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .screen-title {
+    font-size: clamp(1.5rem, 7.2vw, 2.15rem);
+    margin-bottom: 0.4rem;
+  }
+
+  .screen-subtitle {
+    font-size: 0.84rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .screen-actions {
+    gap: 0.5rem;
+  }
+
+  .btn-screen-dark,
+  .btn-screen-outline {
+    font-size: 0.78rem;
+    padding: 0.58rem 0.95rem;
+    min-height: 40px;
+  }
+
+  .screen-letterbox {
+    padding: 0.34rem 0.65rem;
+    font-size: 0.58rem;
+  }
+
   .hall-section {
     --visible-posters: 1;
-    --poster-gap: 18px;
-    --poster-w: min(272px, calc(100vw - 116px));
-    --carpet-h: 88px;
+    --poster-gap: 16px;
+    --poster-w: min(248px, calc(100vw - 108px));
+    --carpet-h: 72px;
+  }
+
+  .hall-header-overlay {
+    top: calc(var(--ceiling-h) + 0.65rem);
+  }
+
+  .hall-header {
+    gap: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .hall-section .section-title {
+    font-size: clamp(1.35rem, 5.5vw, 1.7rem);
+  }
+
+  .filter-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.78rem;
+    min-height: 36px;
   }
 
   .poster-bay {
-    padding-top: 12.6rem;
+    padding: 8.6rem calc(var(--poster-gap) / 2) 3.1rem;
   }
 
   .hall-wall-body::before {
-    top: 162px;
+    top: 132px;
+  }
+
+  .hall-corridor-status {
+    bottom: calc(var(--carpet-h) + 10px);
   }
 
   .hall-nav-btn {
-    top: calc(var(--ceiling-h) + (100% - var(--ceiling-h) - var(--carpet-h)) * 0.58);
+    top: calc(var(--ceiling-h) + (100% - var(--ceiling-h) - var(--carpet-h)) * 0.56);
     width: 36px;
     height: 64px;
     border-radius: 6px;
@@ -6133,7 +6291,7 @@ button {
 
   .arcade-cabinets-grid {
     grid-template-columns: 1fr;
-    max-width: 310px;
+    max-width: 330px;
   }
 
   .arcade-led-tube:nth-child(n + 3) {
@@ -6174,8 +6332,36 @@ button {
     transform: none;
   }
 
-  .nav-links a {
-    font-size: 0.78rem;
+  .modal-backdrop {
+    padding: 0.65rem;
+  }
+
+  .modal-box,
+  .concession-modal-box,
+  .cv-preview-modal-box {
+    max-height: 92dvh;
+    border-radius: 10px;
+  }
+
+  .modal-close-btn {
+    width: 40px;
+    height: 40px;
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+
+  .modal-content {
+    padding: 1.15rem;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions a,
+  .modal-actions button {
+    width: 100%;
+    justify-content: center;
   }
 }
 

@@ -2345,6 +2345,7 @@ setTimeout(() => {
   let lastWheelTime = 0;
   let lastWheelAbsDelta = 0;
   let wheelIgnoreUntil = 0;
+  let lastRoomTransitionEnd = 0;
   let activeRoomIdx = 0;
   let roomResizeTimer = null;
 
@@ -2453,7 +2454,9 @@ setTimeout(() => {
     if (reducedMotionScrollQuery.matches) {
       window.scrollTo({ top: clampedTarget, behavior: "instant" });
       updateRoomIndicators(targetRoomIdx);
-      wheelIgnoreUntil = performance.now() + 260;
+      const now = performance.now();
+      wheelIgnoreUntil = now + 260;
+      lastRoomTransitionEnd = now;
       return;
     }
 
@@ -2481,7 +2484,9 @@ setTimeout(() => {
         roomScrollRafId = null;
         isRoomScrolling = false;
         window.scrollTo({ top: clampedTarget, behavior: "instant" });
-        wheelIgnoreUntil = performance.now() + 180;
+        const finishedAt = performance.now();
+        wheelIgnoreUntil = finishedAt + 180;
+        lastRoomTransitionEnd = finishedAt;
         updateRoomIndicators(targetRoomIdx);
       }
     }
@@ -2490,36 +2495,59 @@ setTimeout(() => {
   }
 
   function goToRoom(index) {
+    refreshRoomBounds();
     const safeIdx = Math.max(0, Math.min(roomSections.length - 1, index));
     const { top } = getRoomBounds(safeIdx);
     animateRoomScrollTo(top, safeIdx);
   }
 
   function handleRoomStep(direction) {
+    refreshRoomBounds();
     const currentIdx = getCurrentRoomIndex();
+    const bounds = getRoomBounds(currentIdx);
     const y = window.scrollY;
 
     if (direction > 0) {
+      if (y < bounds.bottom - 10) {
+        return false;
+      }
       if (currentIdx < roomSections.length - 1) {
         goToRoom(currentIdx + 1);
         return true;
       }
       return false;
     } else {
+      if (y > bounds.top + 10) {
+        return false;
+      }
       if (currentIdx === 0 && y > 40) {
         goToRoom(0);
         return true;
       }
       if (currentIdx > 0) {
-        goToRoom(currentIdx - 1);
+        const prevIdx = currentIdx - 1;
+        const prevBounds = getRoomBounds(prevIdx);
+        animateRoomScrollTo(prevBounds.bottom, prevIdx);
         return true;
       }
       return false;
     }
   }
 
+  function shouldRoomStepOnBoundary(direction) {
+    refreshRoomBounds();
+    const currentIdx = getCurrentRoomIndex();
+    const bounds = getRoomBounds(currentIdx);
+    const y = window.scrollY;
+
+    if (direction > 0) {
+      return y >= bounds.bottom - 10 && currentIdx < roomSections.length - 1;
+    }
+    return (y <= bounds.top + 10 && currentIdx > 0) || (currentIdx === 0 && y > 40);
+  }
+
   window.addEventListener("wheel", (e) => {
-    if (!isFullViewportRoomMode() || isAnyOverlayOpen() || e.ctrlKey) return;
+    if (isAnyOverlayOpen() || e.ctrlKey) return;
 
     // Laisse passer le scroll horizontal (ex. couloir #projets au trackpad)
     if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
@@ -2530,19 +2558,8 @@ setTimeout(() => {
     const now = performance.now();
     const dt = now - lastWheelTime;
 
-    // Pendant la transition ou l'inertie résiduelle d'un trackpad, on absorbe les événements
+    // Pendant une transition entre deux salles, on absorbe les événements
     if (isRoomScrolling) {
-      e.preventDefault();
-      lastWheelTime = now;
-      lastWheelAbsDelta = absDelta;
-      return;
-    }
-
-    const isTrackpadInertia =
-      now < wheelIgnoreUntil ||
-      (dt < 130 && absDelta <= lastWheelAbsDelta * 1.25 && lastWheelAbsDelta > 0);
-
-    if (isTrackpadInertia) {
       e.preventDefault();
       lastWheelTime = now;
       lastWheelAbsDelta = absDelta;
@@ -2557,23 +2574,118 @@ setTimeout(() => {
       return;
     }
 
+    // À l'intérieur d'une salle plus haute que l'écran (ex. téléphone / écran vertical),
+    // on laisse toujours le scroll natif fonctionner librement sans filtrage d'inertie
+    if (!shouldRoomStepOnBoundary(direction)) {
+      lastWheelTime = now;
+      lastWheelAbsDelta = absDelta;
+      return;
+    }
+
+    // Aux bornes d'une salle, on absorbe uniquement l'inertie résiduelle d'une transition récente
+    const isPostTransitionInertia =
+      now < wheelIgnoreUntil ||
+      (now - lastRoomTransitionEnd < 650 && dt < 125 && absDelta <= lastWheelAbsDelta * 1.15 && lastWheelAbsDelta > 0);
+
+    if (isPostTransitionInertia) {
+      e.preventDefault();
+      lastWheelTime = now;
+      lastWheelAbsDelta = absDelta;
+      return;
+    }
+
     e.preventDefault();
     lastWheelTime = now;
     lastWheelAbsDelta = absDelta;
     handleRoomStep(direction);
   }, { passive: false });
 
+  // Navigation tactile (téléphone / tablette) verrouillée entre les salles
+  let roomTouchStartX = 0;
+  let roomTouchStartY = 0;
+  let roomTouchStartTime = 0;
+  let roomTouchLastY = 0;
+  let roomTouchAxis = null;
+  let roomTouchLockDir = 0;
+
+  window.addEventListener("touchstart", (e) => {
+    if (isAnyOverlayOpen() || e.touches.length !== 1) return;
+    roomTouchStartX = e.touches[0].clientX;
+    roomTouchStartY = e.touches[0].clientY;
+    roomTouchLastY = roomTouchStartY;
+    roomTouchStartTime = performance.now();
+    roomTouchAxis = null;
+    roomTouchLockDir = 0;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (isAnyOverlayOpen() || e.touches.length !== 1) return;
+
+    if (isRoomScrolling) {
+      e.preventDefault();
+      return;
+    }
+
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const dx = curX - roomTouchStartX;
+    const dy = curY - roomTouchStartY;
+    roomTouchLastY = curY;
+
+    if (!roomTouchAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      roomTouchAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+
+    if (roomTouchAxis !== "y") return;
+
+    const direction = dy < 0 ? 1 : -1;
+    const maxY = getMaxDocScrollY();
+    if ((direction < 0 && window.scrollY <= 2) || (direction > 0 && window.scrollY >= maxY - 2)) {
+      roomTouchLockDir = 0;
+      return;
+    }
+
+    if (shouldRoomStepOnBoundary(direction)) {
+      e.preventDefault();
+      roomTouchLockDir = direction;
+    } else {
+      roomTouchLockDir = 0;
+    }
+  }, { passive: false });
+
+  window.addEventListener("touchend", () => {
+    if (roomTouchAxis === "y" && roomTouchLockDir !== 0 && !isAnyOverlayOpen() && !isRoomScrolling) {
+      const dy = roomTouchLastY - roomTouchStartY;
+      const dt = Math.max(1, performance.now() - roomTouchStartTime);
+      const velocity = Math.abs(dy) / dt;
+      if (Math.abs(dy) >= 34 || velocity >= 0.35) {
+        handleRoomStep(roomTouchLockDir);
+      }
+    }
+    roomTouchAxis = null;
+    roomTouchLockDir = 0;
+  }, { passive: true });
+
+  window.addEventListener("touchcancel", () => {
+    roomTouchAxis = null;
+    roomTouchLockDir = 0;
+  }, { passive: true });
+
   // Navigation clavier PageDown / PageUp entre les salles
   document.addEventListener("keydown", (e) => {
-    if (!isFullViewportRoomMode() || isAnyOverlayOpen()) return;
+    if (isAnyOverlayOpen()) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
 
     if (e.key === "PageDown") {
-      e.preventDefault();
-      handleRoomStep(1);
+      if (shouldRoomStepOnBoundary(1)) {
+        e.preventDefault();
+        handleRoomStep(1);
+      }
     } else if (e.key === "PageUp") {
-      e.preventDefault();
-      handleRoomStep(-1);
+      if (shouldRoomStepOnBoundary(-1)) {
+        e.preventDefault();
+        handleRoomStep(-1);
+      }
     }
   });
 
@@ -2588,7 +2700,6 @@ setTimeout(() => {
     const targetIdx = ROOM_SELECTORS.indexOf(href);
     if (targetIdx === -1) return;
     link.addEventListener("click", (e) => {
-      if (!isFullViewportRoomMode()) return;
       e.preventDefault();
       goToRoom(targetIdx);
     });
