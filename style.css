@@ -6665,7 +6665,7 @@ button {
   .arcade-room {
     flex: 1 1 auto;
     min-height: 0;
-    padding-top: clamp(0.65rem, 1.8vh, 1.45rem);
+    padding-top: clamp(0.35rem, 1.1vh, 0.9rem);
     display: flex;
     flex-direction: column;
   }
@@ -6681,15 +6681,15 @@ button {
 
   .arcade-header {
     flex-shrink: 0;
-    margin-bottom: clamp(0.6rem, 1.6vh, 1.35rem);
-    padding-bottom: clamp(0.35rem, 0.75vh, 0.65rem);
+    margin-bottom: clamp(0.4rem, 1.1vh, 0.95rem);
+    padding-bottom: clamp(0.3rem, 0.65vh, 0.55rem);
   }
 
   /* Bornes plus larges aux proportions équilibrées (~320x530px) + portes latérales alignées */
   .arcade-stage-row {
     flex: 1 1 auto;
     min-height: 0;
-    max-height: clamp(440px, 63vh, 555px);
+    max-height: clamp(420px, 61vh, 540px);
     align-items: flex-end;
     margin-top: auto;
   }
@@ -6699,7 +6699,7 @@ button {
     align-items: stretch;
     margin-top: 0;
     gap: clamp(0.8rem, 1.25vw, 1.3rem);
-    transform: translateY(10px);
+    transform: translateY(-6px);
   }
 
   .arcade-cabinet {
