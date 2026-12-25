@@ -761,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateParallax(scrollY = window.scrollY) {
     topNav.classList.toggle("scrolled", scrollY > 50);
 
-    if (document.body.classList.contains("perf-light")) return;
+    if (document.body.classList.contains("perf-light") || window.innerWidth <= 900) return;
 
     // Si on est descendu bien après la salle 1, ne plus recalculer les fauteuils
     if (!isCinemaRoomVisible && lastSeatTransformProgress === 1) return;
@@ -1404,7 +1404,11 @@ setTimeout(() => {
   });
 
   let resizeTimer = null;
+  let lastCorridorWindowW = window.innerWidth;
   window.addEventListener("resize", () => {
+    // Sur mobile, le masquage de la barre d'adresse ne change que innerHeight : on évite de reconstruire le couloir
+    if (Math.abs(window.innerWidth - lastCorridorWindowW) < 2) return;
+    lastCorridorWindowW = window.innerWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const visibleTarget = getVisibleTargetCount();
@@ -2688,7 +2692,10 @@ setTimeout(() => {
     }
   });
 
+  let lastRoomWindowW = window.innerWidth;
   window.addEventListener("resize", () => {
+    if (Math.abs(window.innerWidth - lastRoomWindowW) < 2) return;
+    lastRoomWindowW = window.innerWidth;
     clearTimeout(roomResizeTimer);
     roomResizeTimer = setTimeout(() => {
       refreshRoomBounds();
