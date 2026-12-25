@@ -1804,6 +1804,7 @@ setTimeout(() => {
 
     arcadeOverlay.classList.add("is-open");
     arcadeOverlay.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("modal-open");
     document.body.style.overflow = "hidden";
 
     if (sourceRect && sourceRect.width > 0 && sourceRect.height > 0) {
@@ -1873,6 +1874,7 @@ setTimeout(() => {
       arcadeFullscreenFrame.style.transform = "none";
       arcadeFullscreenFrame.style.opacity = "0";
       document.body.style.overflow = "";
+      document.documentElement.classList.remove("modal-open");
       isArcadeOpen = false;
       isArcadeAnimating = false;
     }, 430);
@@ -2145,6 +2147,7 @@ setTimeout(() => {
     isConcessionModalOpen = true;
     concessionModal.classList.add("open");
     concessionModal.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("modal-open");
     document.body.style.overflow = "hidden";
   }
 
@@ -2154,6 +2157,7 @@ setTimeout(() => {
     concessionModal.classList.remove("open");
     concessionModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    document.documentElement.classList.remove("modal-open");
   }
 
   function stepConcessionModal(delta) {
@@ -2334,6 +2338,7 @@ setTimeout(() => {
     document.getElementById("modalGithub").href = project.github;
 
     projectModal.classList.add("open");
+    document.documentElement.classList.add("modal-open");
     document.body.style.overflow = "hidden";
   }
 
@@ -2343,6 +2348,7 @@ setTimeout(() => {
     cvModal.classList.remove("open");
     if (cvPreviewModal) cvPreviewModal.classList.remove("open");
     document.body.style.overflow = "";
+    document.documentElement.classList.remove("modal-open");
   }
 
   closeProjectModalBtn.addEventListener("click", closeModals);

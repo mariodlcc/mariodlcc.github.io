@@ -7203,9 +7203,14 @@ body.perf-light .concession-parquet-plane {
   }
 }
 
-/* Scroll salle par salle 100% natif GPU (CSS Scroll Snap) sur desktop et mobile */
+/* Scroll salle par salle fluide (proximity) + scroll libre dans la partie basse (#profil / footer) */
 html {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
+}
+
+html.modal-open {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
 }
 
 #cinema-room,
@@ -7213,15 +7218,10 @@ html {
 #passions,
 #profil {
   scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.site-footer {
-  scroll-snap-align: end;
 }
 
 @media (min-width: 901px) and (min-height: 600px) {
   #cinema-room {
-    height: 125vh;
+    height: 118vh;
   }
 }
