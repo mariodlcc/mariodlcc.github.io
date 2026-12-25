@@ -2341,9 +2341,14 @@ setTimeout(() => {
 
     document.getElementById("modalGithub").href = project.github;
 
-    projectModal.classList.add("open");
+    const modalBox = projectModal.querySelector(".modal-box");
+    if (modalBox) modalBox.scrollTop = 0;
+
     document.documentElement.classList.add("modal-open");
     document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      projectModal.classList.add("open");
+    });
   }
 
   function closeModals() {
