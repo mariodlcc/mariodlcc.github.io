@@ -2727,7 +2727,7 @@ setTimeout(() => {
 
     isSettlingScroll = true;
     const startT = performance.now();
-    const dur = 260;
+    const dur = Math.min(420, Math.max(240, Math.round(180 + Math.abs(dist) * 0.55)));
 
     function tick(now) {
       const p = Math.min(1, (now - startT) / dur);
@@ -2754,8 +2754,8 @@ setTimeout(() => {
     const profilTop = (cachedRoomBounds[3] && cachedRoomBounds[3].top) || Infinity;
     if (y > profilTop + 24) return;
 
-    // Seuil resserré (~14% de l'écran, max 110px) : ne déclenche que près d'une salle, jamais au milieu
-    const threshold = Math.min(110, Math.round(window.innerHeight * 0.14));
+    // Aimant plus fort (~42% de l'écran) avec glisse fluide après l'arrêt du geste
+    const threshold = Math.round(window.innerHeight * 0.42);
     let bestTarget = null;
     let bestDist = Infinity;
 

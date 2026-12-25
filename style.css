@@ -6020,18 +6020,15 @@ button {
   }
 
   #cinema-room {
-    height: 100vh;
-    height: 100dvh;
+    height: 100svh;
   }
 
   .cinema-viewport {
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
   }
 
   .hall-section {
-    height: 100vh;
-    height: 100dvh;
+    height: 100svh;
     min-height: 560px;
     scroll-margin-top: 0;
   }
