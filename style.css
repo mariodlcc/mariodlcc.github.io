@@ -2346,7 +2346,7 @@ button {
   z-index: 4;
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 clamp(2.1rem, 4.2vw, 3.8rem);
 }
 
 /* En-tête de la salle d'arcade + Enseigne néon murale */
@@ -6113,7 +6113,7 @@ button {
   }
 
   .arcade-inner {
-    padding: 0 1.25rem;
+    padding: 0 clamp(1.85rem, 4.5vw, 2.8rem);
   }
 
   .arcade-neon-cluster {
