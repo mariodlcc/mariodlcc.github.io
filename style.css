@@ -6132,19 +6132,99 @@ button {
   }
 
   .arcade-hud-center,
+  .arcade-cabinets-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 1rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0.35rem 1.1rem 0.9rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .arcade-cabinets-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .arcade-cabinet {
+    flex: 0 0 min(78vw, 290px);
+    scroll-snap-align: center;
+  }
+
   .arcade-key-hint {
     display: none;
   }
 
+  .concession-floor-stage {
+    padding: 0 0.85rem 1.85rem;
+    min-height: 0;
+  }
+
   .concession-islands {
     grid-template-columns: 1fr;
-    gap: 1.6rem;
-    padding-top: 1.4rem;
+    gap: 1.25rem;
+    padding-top: 1.1rem;
+    width: 100%;
+  }
+
+  .concession-island-slot,
+  .concession-island {
+    min-width: 0;
+    width: 100%;
   }
 
   .concession-island-slot.slot-back,
   .concession-island-slot.slot-front {
     margin-top: 0;
+  }
+
+  .island-rim-head {
+    padding: 0.6rem 0.95rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .island-drum-body {
+    padding: 0.95rem;
+  }
+
+  .island-cv-actions {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.55rem;
+  }
+
+  .btn-concession-cv,
+  .btn-concession-cv-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .island-contact-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .island-chip-email,
+  .island-chip-phone {
+    grid-column: 1 / -1;
+  }
+
+  .island-chip {
+    width: 100%;
+    min-width: 0;
+    padding: 0.56rem 0.65rem;
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
   }
 
   .concession-upper-wall {
@@ -6393,8 +6473,12 @@ button {
   }
 
   .arcade-cabinets-grid {
-    grid-template-columns: 1fr;
-    max-width: 330px;
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  .arcade-cabinet {
+    flex: 0 0 min(80vw, 285px);
   }
 
   .arcade-led-tube:nth-child(n + 3) {
@@ -7119,25 +7203,25 @@ body.perf-light .concession-parquet-plane {
   }
 }
 
-/* Scroll salle par salle 100% natif GPU (CSS Scroll Snap) : fluide au trackpad sans JS bloquant */
-@media (min-width: 901px) and (min-height: 600px) {
-  html {
-    scroll-snap-type: y mandatory;
-  }
+/* Scroll salle par salle 100% natif GPU (CSS Scroll Snap) sur desktop et mobile */
+html {
+  scroll-snap-type: y mandatory;
+}
 
+#cinema-room,
+#projets,
+#passions,
+#profil {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.site-footer {
+  scroll-snap-align: end;
+}
+
+@media (min-width: 901px) and (min-height: 600px) {
   #cinema-room {
     height: 125vh;
-  }
-
-  #cinema-room,
-  #projets,
-  #passions,
-  #profil {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  .site-footer {
-    scroll-snap-align: end;
   }
 }
