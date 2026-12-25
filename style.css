@@ -6659,13 +6659,13 @@ button {
 
   .arcade-ceiling {
     flex-shrink: 0;
-    height: clamp(50px, 6.2vh, 64px);
+    height: clamp(34px, 4.2vh, 46px);
   }
 
   .arcade-room {
     flex: 1 1 auto;
     min-height: 0;
-    padding-top: clamp(0.35rem, 1.1vh, 0.9rem);
+    padding-top: 0.25rem;
     display: flex;
     flex-direction: column;
   }
@@ -6676,22 +6676,22 @@ button {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .arcade-header {
     flex-shrink: 0;
-    margin-bottom: clamp(0.4rem, 1.1vh, 0.95rem);
-    padding-bottom: clamp(0.3rem, 0.65vh, 0.55rem);
+    margin-bottom: clamp(0.25rem, 0.7vh, 0.6rem);
+    padding-bottom: 0.25rem;
   }
 
   /* Bornes plus larges aux proportions équilibrées (~320x530px) + portes latérales alignées */
   .arcade-stage-row {
     flex: 1 1 auto;
     min-height: 0;
-    max-height: clamp(420px, 61vh, 540px);
+    max-height: clamp(400px, 59vh, 520px);
     align-items: flex-end;
-    margin-top: auto;
+    margin-top: 0;
   }
 
   .arcade-cabinets-grid {
@@ -6699,7 +6699,7 @@ button {
     align-items: stretch;
     margin-top: 0;
     gap: clamp(0.8rem, 1.25vw, 1.3rem);
-    transform: translateY(-6px);
+    transform: translateY(-20px);
   }
 
   .arcade-cabinet {
@@ -7203,25 +7203,48 @@ body.perf-light .concession-parquet-plane {
   }
 }
 
-/* Scroll salle par salle fluide (proximity) + scroll libre dans la partie basse (#profil / footer) */
-html {
-  scroll-snap-type: y proximity;
+/* Scroll salle par salle sur desktop souris uniquement ; 100% libre et natif sur téléphone/tactile */
+@media (min-width: 901px) and (min-height: 600px) and (pointer: fine) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  #cinema-room,
+  #projets,
+  #passions,
+  #profil {
+    scroll-snap-align: start;
+  }
+
+  #cinema-room {
+    height: 118vh;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  html {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  #cinema-room {
+    height: 100svh;
+    min-height: 600px;
+  }
+
+  .cinema-viewport {
+    position: relative;
+    height: 100%;
+  }
+
+  .hall-carpet,
+  .arcade-floor,
+  .concession-parquet-viewport {
+    contain: strict;
+  }
 }
 
 html.modal-open {
   scroll-snap-type: none !important;
   scroll-behavior: auto !important;
-}
-
-#cinema-room,
-#projets,
-#passions,
-#profil {
-  scroll-snap-align: start;
-}
-
-@media (min-width: 901px) and (min-height: 600px) {
-  #cinema-room {
-    height: 118vh;
-  }
 }
