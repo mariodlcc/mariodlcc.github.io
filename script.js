@@ -1167,6 +1167,9 @@ setTimeout(() => {
 
   function applyVirtualX(vx) {
     virtualX = vx;
+    if (hallViewport.scrollLeft !== 0) {
+      hallViewport.scrollLeft = 0;
+    }
 
     if (isLoopMode && loopWidthPx > 0) {
       // Mur + plafond + tableaux + banquettes ET moquette 3D mis à jour ensemble sur la même frame GPU (0 latence)
@@ -1187,6 +1190,12 @@ setTimeout(() => {
 
     updateIndicator();
   }
+
+  hallViewport.addEventListener("scroll", () => {
+    if (hallViewport.scrollLeft !== 0) {
+      hallViewport.scrollLeft = 0;
+    }
+  }, { passive: true });
 
   function cancelCorridorAnimation() {
     if (animRafId) {
@@ -1262,10 +1271,10 @@ setTimeout(() => {
     stepPx = bays[1].offsetLeft - bays[0].offsetLeft;
     loopWidthPx = currentList.length * stepPx;
 
-    // Taille de dalle entière exacte pour un bouclage de moquette 3D sans aucun saut ni dérive
-    const tilePx = Math.max(48, Math.round(stepPx / 3));
+    // Taille de dalle exacte pour un bouclage de moquette 3D synchronisé 1:1 avec les tableaux
+    const tilePx = Math.max(48, stepPx / 3);
     tileCyclePx = tilePx * 2;
-    hallSection.style.setProperty("--carpet-tile", `${tilePx}px`);
+    hallSection.style.setProperty("--carpet-tile", `${tilePx.toFixed(2)}px`);
 
     // Chaque copie de banquettes épouse exactement la largeur d'un cycle complet
     hallBenchesRow.querySelectorAll(".hall-benches-copy").forEach(copyEl => {
@@ -2692,10 +2701,89 @@ setTimeout(() => {
   });
 
   scrollSubscribers.push(() => {
-    if (!isRoomScrolling) {
+    if (!isRoomScrolling && !isSettlingScroll) {
       updateRoomIndicators();
     }
   });
+
+  // Recalage doux uniquement lorsqu'on s'arrête tout près d'une salle (jamais au milieu, jamais dans #profil)
+  let settleTimer = null;
+  let settleRafId = null;
+  let isSettlingScroll = false;
+
+  function cancelSettleGlide() {
+    if (settleRafId !== null) {
+      cancelAnimationFrame(settleRafId);
+      settleRafId = null;
+    }
+    isSettlingScroll = false;
+  }
+
+  function glideScrollTo(targetY) {
+    cancelSettleGlide();
+    const startY = window.scrollY;
+    const dist = targetY - startY;
+    if (Math.abs(dist) <= 4) return;
+
+    isSettlingScroll = true;
+    const startT = performance.now();
+    const dur = 260;
+
+    function tick(now) {
+      const p = Math.min(1, (now - startT) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      window.scrollTo({ top: Math.round(startY + dist * eased), behavior: "instant" });
+      if (p < 1) {
+        settleRafId = requestAnimationFrame(tick);
+      } else {
+        settleRafId = null;
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        updateRoomIndicators();
+        setTimeout(() => { isSettlingScroll = false; }, 120);
+      }
+    }
+    settleRafId = requestAnimationFrame(tick);
+  }
+
+  function settleToNearestRoom() {
+    if (isSettlingScroll || isRoomScrolling || isAnyOverlayOpen()) return;
+    if (topNav && topNav.classList.contains("menu-open")) return;
+    if (!cachedRoomBounds.length) refreshRoomBounds();
+
+    const y = window.scrollY;
+    const profilTop = (cachedRoomBounds[3] && cachedRoomBounds[3].top) || Infinity;
+    if (y > profilTop + 24) return;
+
+    // Seuil resserré (~14% de l'écran, max 110px) : ne déclenche que près d'une salle, jamais au milieu
+    const threshold = Math.min(110, Math.round(window.innerHeight * 0.14));
+    let bestTarget = null;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < cachedRoomBounds.length; i++) {
+      const top = cachedRoomBounds[i].top;
+      const dist = Math.abs(y - top);
+      if (dist <= threshold && dist < bestDist) {
+        bestDist = dist;
+        bestTarget = top;
+      }
+    }
+
+    if (bestTarget !== null && bestDist > 4) {
+      glideScrollTo(bestTarget);
+    }
+  }
+
+  window.addEventListener("touchstart", cancelSettleGlide, { passive: true });
+  window.addEventListener("wheel", cancelSettleGlide, { passive: true });
+
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", settleToNearestRoom, { passive: true });
+  } else {
+    scrollSubscribers.push(() => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settleToNearestRoom, 160);
+    });
+  }
 
   let lastRoomWindowW = window.innerWidth;
   window.addEventListener("resize", () => {
