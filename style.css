@@ -6461,7 +6461,7 @@ button {
   }
 
   .hall-header-overlay {
-    top: calc(var(--ceiling-h) + 0.65rem);
+    top: max(68px, calc(var(--ceiling-h) + 0.75rem));
   }
 
   .hall-header {
@@ -7256,37 +7256,18 @@ body.perf-light .concession-parquet-plane {
   }
 }
 
-/* Scroll salle par salle sur desktop souris uniquement ; 100% libre et natif sur téléphone/tactile */
-@media (min-width: 901px) and (min-height: 600px) and (pointer: fine) {
-  html {
-    scroll-snap-type: y proximity;
-  }
+/* Scroll 100% natif GPU (sans scroll-snap CSS saccadé ; recalage doux géré en JS après arrêt) */
+html {
+  scroll-snap-type: none;
+}
 
-  #cinema-room,
-  #projets,
-  #passions,
-  #profil {
-    scroll-snap-align: start;
-  }
-
+@media (min-width: 901px) and (min-height: 600px) {
   #cinema-room {
     height: 118vh;
   }
 }
 
 @media (max-width: 900px), (pointer: coarse) {
-  html {
-    scroll-snap-type: y proximity;
-    scroll-behavior: auto;
-  }
-
-  #cinema-room,
-  #projets,
-  #passions,
-  #profil {
-    scroll-snap-align: start;
-  }
-
   #cinema-room {
     height: 100svh;
     min-height: 580px;

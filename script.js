@@ -2692,6 +2692,49 @@ setTimeout(() => {
     }
   });
 
+  // Recalage doux et fluide uniquement APRÈS la fin d'un geste de scroll (zéro blocage pendant le swipe/trackpad)
+  let settleTimer = null;
+  let isSettlingScroll = false;
+
+  function settleToNearestRoom() {
+    if (isSettlingScroll || isRoomScrolling || isAnyOverlayOpen()) return;
+    if (topNav && topNav.classList.contains("menu-open")) return;
+    if (!cachedRoomBounds.length) refreshRoomBounds();
+
+    const y = window.scrollY;
+    const profilTop = (cachedRoomBounds[3] && cachedRoomBounds[3].top) || Infinity;
+    // Dans la partie basse (#profil + footer), on laisse le scroll 100 % libre
+    if (y > profilTop + 24) return;
+
+    const threshold = Math.min(150, Math.round(window.innerHeight * 0.2));
+    let bestTarget = null;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < cachedRoomBounds.length; i++) {
+      const top = cachedRoomBounds[i].top;
+      const dist = Math.abs(y - top);
+      if (dist <= threshold && dist < bestDist) {
+        bestDist = dist;
+        bestTarget = top;
+      }
+    }
+
+    if (bestTarget !== null && bestDist > 4) {
+      isSettlingScroll = true;
+      window.scrollTo({ top: bestTarget, behavior: "smooth" });
+      setTimeout(() => { isSettlingScroll = false; }, 480);
+    }
+  }
+
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", settleToNearestRoom, { passive: true });
+  } else {
+    scrollSubscribers.push(() => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settleToNearestRoom, 160);
+    });
+  }
+
   let lastRoomWindowW = window.innerWidth;
   window.addEventListener("resize", () => {
     if (Math.abs(window.innerWidth - lastRoomWindowW) < 2) return;
