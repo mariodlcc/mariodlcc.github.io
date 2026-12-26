@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Portfolio de Mario Dulic</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="perf-light">
+<body class="perf-light" data-scroll-engine="hybrid">
 
   <!-- Rideau noir de transition lors du passage par une porte -->
   <div class="door-transition-curtain" id="doorCurtain" aria-hidden="true"></div>
@@ -34,13 +34,14 @@
         <li><a href="#cinema-room">Salle</a></li>
         <li><a href="#projets">À l'affiche</a></li>
         <li><a href="#passions">Passions</a></li>
+        <li><a href="#ia-cabine">IA</a></li>
         <li><a href="#profil">Profil</a></li>
         <li><button type="button" class="nav-cv-pill" id="navCvBtn">CV (PDF)</button></li>
       </ul>
     </nav>
   </header>
 
-  <!-- Repère discret des 4 salles sur le bord droit (desktop) -->
+  <!-- Repère discret des 5 salles sur le bord droit (desktop) -->
   <aside class="room-rail" id="roomRail" aria-label="Navigation rapide entre les salles">
     <button type="button" class="room-rail-dot is-active" data-room-target="#cinema-room" aria-label="Aller à la salle de projection" aria-current="true">
       <span class="room-rail-label">Salle</span>
@@ -51,14 +52,24 @@
     <button type="button" class="room-rail-dot" data-room-target="#passions" aria-label="Aller à la salle d'arcade Passions">
       <span class="room-rail-label">Passions</span>
     </button>
+    <button type="button" class="room-rail-dot" data-room-target="#ia-cabine" aria-label="Aller à la cabine de projection IA">
+      <span class="room-rail-label">Cabine IA</span>
+    </button>
     <button type="button" class="room-rail-dot" data-room-target="#profil" aria-label="Aller à la confiserie Profil">
       <span class="room-rail-label">Profil</span>
     </button>
   </aside>
 
   <!-- ========================================================================
-       1. SALLE DE PROJECTION (#cinema-room — PERSPECTIVE 3D UNIFIÉE)
+       CONTENEUR DES 4 SALLES (DECK GPU DESKTOP / SCROLL-SNAP NATIF MOBILE)
        ======================================================================== -->
+  <div class="rooms-viewport" id="roomsViewport">
+    <div class="rooms-track" id="roomsTrack">
+
+      <!-- ====================================================================
+           1. SALLE DE PROJECTION (#cinema-room — PERSPECTIVE 3D UNIFIÉE)
+           ==================================================================== -->
+      <div class="room-slot room-slot-cinema" data-room-index="0" data-room-id="cinema-room">
   <section id="cinema-room">
     <div class="cinema-viewport" id="cinemaViewport">
       <div class="cinema-camera" id="cinemaCamera">
@@ -183,10 +194,12 @@
       </div>
     </div>
   </section>
+      </div>
 
-  <!-- ========================================================================
-       2. HALL D'EXPOSITION : À L'AFFICHE (#projets)
-       ======================================================================== -->
+      <!-- ====================================================================
+           2. HALL D'EXPOSITION : À L'AFFICHE (#projets)
+           ==================================================================== -->
+      <div class="room-slot room-slot-projets" data-room-index="1" data-room-id="projets">
   <main class="hall-section" id="projets">
     <!-- Couloir complet : plafond + boiserie + tableaux + plinthe + banquettes + sol solidaires -->
     <div class="hall-wall" id="hallWall">
@@ -259,10 +272,12 @@
       <div class="hall-carpet-vignette" aria-hidden="true"></div>
     </div>
   </main>
+      </div>
 
-  <!-- ========================================================================
-       3. SALLE DE JEUX / ARCADE : PASSIONS (#passions — INSPIRÉ DE SALLE_JEUX.JPEG)
-       ======================================================================== -->
+      <!-- ====================================================================
+           3. SALLE DE JEUX / ARCADE : PASSIONS (#passions — INSPIRÉ DE SALLE_JEUX.JPEG)
+           ==================================================================== -->
+      <div class="room-slot room-slot-passions" data-room-index="2" data-room-id="passions">
   <section class="arcade-section" id="passions">
     <!-- Plafond industriel sombre avec câbles et tubes néons ambre suspendus -->
     <div class="arcade-ceiling" aria-hidden="true">
@@ -310,13 +325,27 @@
             <div class="room-door-led" aria-hidden="true"></div>
           </div>
 
-          <!-- 4 bornes d'arcade générées depuis PASSIONS dans script.js -->
+          <!-- Flèche gauche (carrousel infini mobile) -->
+          <button type="button" class="arcade-carousel-btn prev" id="arcadeCarouselPrev" aria-label="Borne précédente">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <!-- 4 bornes d'arcade générées depuis PASSIONS dans script.js (3 copies en boucle sur mobile) -->
           <div class="arcade-cabinets-grid" id="arcadeCabinetsGrid"></div>
 
-          <div class="room-door room-door-arcade right" role="button" tabindex="0" data-side="right" data-target="#profil" aria-label="Sortir vers le profil">
+          <!-- Flèche droite (carrousel infini mobile) -->
+          <button type="button" class="arcade-carousel-btn next" id="arcadeCarouselNext" aria-label="Borne suivante">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="room-door room-door-arcade right" role="button" tabindex="0" data-side="right" data-target="#ia-cabine" aria-label="Sortir vers la cabine de projection IA">
             <div class="room-door-sign">
               <span class="room-door-word">SORTIE</span>
-              <span class="room-door-dest">PROFIL →</span>
+              <span class="room-door-dest">CABINE IA →</span>
             </div>
             <div class="room-door-frame">
               <div class="room-door-glow"></div>
@@ -338,10 +367,65 @@
       <div class="arcade-floor-vignette"></div>
     </div>
   </section>
+      </div>
 
-  <!-- ========================================================================
-       4. CONFISERIE CINÉMA : PROFIL, PARCOURS, LANGUES & COMPÉTENCES (#profil)
-       ======================================================================== -->
+      <!-- ====================================================================
+           4. PELLICULE 35MM DORÉE : MON UTILISATION DE L'IA (#ia-cabine)
+              Bande cinéma dorée en gros plan, défilement horizontal infini
+              (flèches, molette, glisser-déposer PC / swipe natif mobile).
+           ==================================================================== -->
+      <div class="room-slot room-slot-ia" data-room-index="3" data-room-id="ia-cabine">
+  <section class="filmstrip-section" id="ia-cabine" aria-label="Mon utilisation de l'IA">
+    <!-- Décor de fond sombre + pellicules 35mm dorées croisées en arrière-plan -->
+    <div class="filmstrip-ambient" aria-hidden="true"></div>
+    <div class="filmstrip-bg-ribbons" aria-hidden="true">
+      <div class="filmstrip-bg-ribbon r1"></div>
+      <div class="filmstrip-bg-ribbon r2"></div>
+      <div class="filmstrip-bg-ribbon r3"></div>
+      <div class="filmstrip-bg-ribbon r4"></div>
+    </div>
+
+    <!-- En-tête de la salle -->
+    <header class="filmstrip-header">
+      <h2 class="section-title filmstrip-title">Mon utilisation de l'IA</h2>
+    </header>
+
+    <!-- Scène principale : bande pellicule dorée en gros plan + flèches latérales + boucle infinie -->
+    <div class="filmstrip-stage" id="filmstripStage">
+      <button type="button" class="filmstrip-nav-btn prev" id="filmPrevBtn" aria-label="Passage précédent">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="filmstrip-viewport" id="filmstripViewport" tabindex="0" role="region" aria-label="Bande pellicule IA défilable en boucle">
+        <div class="filmstrip-track" id="filmstripTrack">
+          <!-- Rails perforés dorés haut & bas intégrés au ruban défilant -->
+          <div class="filmstrip-rail top" aria-hidden="true"></div>
+          <div class="filmstrip-frames" id="filmstripFrames"></div>
+          <div class="filmstrip-rail bottom" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <button type="button" class="filmstrip-nav-btn next" id="filmNextBtn" aria-label="Passage suivant">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Repère de boucle : compteur 01 / 07 + points dorés -->
+    <div class="filmstrip-status" id="filmstripStatus" aria-live="polite">
+      <span class="filmstrip-counter" id="filmstripCounter">01 / 07</span>
+      <div class="filmstrip-dots" id="filmstripDots" role="group" aria-label="Navigation sur la pellicule"></div>
+    </div>
+  </section>
+      </div>
+
+      <!-- ====================================================================
+           5. CONFISERIE CINÉMA : PROFIL, PARCOURS, LANGUES & COMPÉTENCES (#profil)
+           ==================================================================== -->
+      <div class="room-slot room-slot-profil" data-room-index="4" data-room-id="profil">
   <section class="profile-section concession-section" id="profil">
     <div class="concession-room-stage" id="concessionStage">
 
@@ -432,12 +516,20 @@
                 <div class="concession-showcase profile-showcase" role="button" tabindex="0" data-bay="profil" aria-label="Explorer les détails du profil">
                   <div class="showcase-inner-light" aria-hidden="true"></div>
                   <div class="showcase-glass-glare" aria-hidden="true"></div>
-                  <div class="menu-poster-card">
-                    <img class="profile-avatar-thumb" src="images/profil.jpg" alt="Photo de Mario Dulic" loading="lazy" decoding="async" onerror="this.remove()">
+                  <div class="profile-scroll-area" id="profileScrollArea">
+                    <div class="concession-profile-block">
+                      <span class="concession-section-label">BIOGRAPHIE</span>
+                      <p class="concession-profile-text">
+                        Je m'appelle Mario, j'ai 18 ans. Après un bac général (Lycée Joffre, mention Bien, Maths &amp; NSI), j'ai intégré le BUT Informatique à l'IUT Montpellier-Sète en 2025, sur le parcours IAMSI. J'aime autant écrire du code que structurer un projet collectif, répartir les rôles et faire avancer l'équipe jusqu'à un truc qui tourne vraiment. J'ai aussi pris l'habitude du terrain : arbitrage au volley (2023–2025), travail saisonnier sur un marché de fruits et légumes, bénévolat au Beer Love Fest, et curation de paroles sur Musixmatch depuis 2025. En dehors des cours, je fais du volley depuis 13 ans, du piano, de la rando et du cinéma.
+                      </p>
+                    </div>
+                    <div class="concession-profile-block concession-future-block">
+                      <span class="concession-section-label">VISION POUR LE FUTUR</span>
+                      <p class="concession-profile-text">
+                        Après mon BUT Informatique, mon objectif est de poursuivre mes études en Master pour élargir mes compétences au-delà de la technique pure. Si mon choix précis reste encore à affiner, je m'oriente potentiellement vers un cursus lié à la gestion ou au management de projets numériques. À terme, j'aimerais évoluer vers un poste entre l'informatique et la stratégie, où je pourrai concevoir des solutions techniques et piloter des projets d'équipe.
+                      </p>
+                    </div>
                   </div>
-                  <p class="concession-bio-lead">
-                    Je m'appelle Mario, j'ai [ton âge] ans. Après un bac général (Lycée Joffre, mention Bien, Maths &amp; NSI), j'ai intégré le BUT Informatique à l'IUT Montpellier-Sète en 2025, sur le parcours IAMSI. J'aime autant écrire du code que structurer un projet collectif, répartir les rôles et faire avancer l'équipe jusqu'à un truc qui tourne vraiment. J'ai aussi pris l'habitude du terrain : arbitrage au volley (2023–2025), travail saisonnier sur un marché de fruits et légumes, bénévolat au Beer Love Fest, et curation de paroles sur Musixmatch depuis 2025. En dehors des cours, je fais du volley depuis 13 ans, du piano, de la rando et du cinéma.
-                  </p>
                   <span class="showcase-detail-cue" aria-hidden="true">VOIR DÉTAILS +</span>
                 </div>
               </div>
@@ -660,6 +752,10 @@
   <footer class="site-footer">
     <p>MARIO DULIC • BUT Informatique à l'IUT Montpellier-Sète</p>
   </footer>
+      </div>
+
+    </div>
+  </div>
 
   <!-- ========================================================================
        MODALE FICHE TECHNIQUE PROJET
@@ -687,11 +783,11 @@
 
         <div class="modal-grid">
           <div class="modal-block">
-            <h4>Synopsis (Contexte &amp; Besoin)</h4>
+            <h4>Synopsis</h4>
             <p id="modalSynopsis"></p>
           </div>
           <div class="modal-block">
-            <h4>Générique (Mon rôle exact)</h4>
+            <h4>Mon rôle exact</h4>
             <ul id="modalRoleList"></ul>
           </div>
         </div>
@@ -699,12 +795,6 @@
         <div class="modal-block" style="margin-bottom: 1.5rem;">
           <h4>Architecture &amp; Stack Technique</h4>
           <div class="skill-list" id="modalStack"></div>
-        </div>
-
-        <div class="modal-actions">
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-light" id="modalGithub">
-            <span>Voir sur GitHub ↗</span>
-          </a>
         </div>
       </div>
     </div>

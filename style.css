@@ -36,7 +36,9 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
   overscroll-behavior-y: none;
   background-color: var(--bg-hall);
   color: var(--text-primary);
@@ -46,7 +48,10 @@ html {
 }
 
 body {
-  overflow-x: hidden;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
   overscroll-behavior-y: none;
   background-color: var(--bg-hall);
 }
@@ -65,6 +70,7 @@ button {
 }
 
 .door-transition-curtain {
+  display: none;
   position: fixed;
   inset: 0;
   background-color: #07080A;
@@ -75,6 +81,7 @@ button {
 }
 
 .door-transition-curtain.active {
+  display: block;
   opacity: 1;
   pointer-events: all;
 }
@@ -1156,7 +1163,7 @@ button {
 
 .scroll-hint {
   position: absolute;
-  bottom: 1.1rem;
+  bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 25;
@@ -1472,34 +1479,13 @@ button {
   will-change: transform;
 }
 
-/* Corps mural en boiserie (entre le plafond et la moquette) */
+/* Corps mural en boiserie (tuile SVG légère pré-rastérisée GPU) */
 .hall-wall-body {
   position: relative;
   width: 100%;
   background-color: #25130b;
   background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(12, 5, 2, 0.16) 0px,
-      rgba(12, 5, 2, 0.16) 2px,
-      transparent 2px,
-      transparent 7px,
-      rgba(176, 114, 68, 0.065) 7px,
-      rgba(176, 114, 68, 0.065) 10px,
-      transparent 10px,
-      transparent 19px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(16, 7, 3, 0.18) 0px,
-      rgba(16, 7, 3, 0.18) 1px,
-      transparent 1px,
-      transparent 13px,
-      rgba(148, 90, 50, 0.07) 13px,
-      rgba(148, 90, 50, 0.07) 18px,
-      transparent 18px,
-      transparent 37px
-    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='16' viewBox='0 0 72 16'%3E%3Crect x='0' y='0' width='2' height='16' fill='rgba(12,5,2,0.22)'/%3E%3Crect x='7' y='0' width='3' height='16' fill='rgba(176,114,68,0.07)'/%3E%3Crect x='19' y='0' width='1.5' height='16' fill='rgba(16,7,3,0.2)'/%3E%3Crect x='30' y='0' width='5' height='16' fill='rgba(148,90,50,0.07)'/%3E%3Crect x='46' y='0' width='2.5' height='16' fill='rgba(8,3,1,0.18)'/%3E%3Crect x='58' y='0' width='6' height='16' fill='rgba(190,126,76,0.05)'/%3E%3C/svg%3E"),
     linear-gradient(
       180deg,
       #27150c 0%,
@@ -1508,6 +1494,7 @@ button {
       #25130b 82%,
       #160b06 100%
     );
+  background-size: 72px 16px, 100% 100%;
 }
 
 /* Joint horizontal haut et joint horizontal bas (lambris sous les cadres) ancrés sur le mur */
@@ -1546,6 +1533,8 @@ button {
 
 /* --- RANGÉE DE TRAVÉES MURALES (CHAQUE TABLEAU EST ANCRÉ DANS SON PANNEAU EN NOYER) --- */
 .posters-grid {
+  position: relative;
+  z-index: 8;
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-start;
@@ -1568,57 +1557,14 @@ button {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background-image:
-    /* Halos lumineux chauds des spots centrés pile au-dessus de chaque tableau */
-    radial-gradient(
-      ellipse 72% 46% at 50% 0%,
-      rgba(255, 214, 152, 0.24) 0%,
-      rgba(255, 194, 118, 0.09) 42%,
-      transparent 74%
-    ),
-    /* Veinage bois vertical réaliste solidaire du panneau */
-    repeating-linear-gradient(
-      90deg,
-      rgba(12, 5, 2, 0.16) 0px,
-      rgba(12, 5, 2, 0.16) 2px,
-      transparent 2px,
-      transparent 7px,
-      rgba(176, 114, 68, 0.065) 7px,
-      rgba(176, 114, 68, 0.065) 10px,
-      transparent 10px,
-      transparent 19px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(16, 7, 3, 0.18) 0px,
-      rgba(16, 7, 3, 0.18) 1px,
-      transparent 1px,
-      transparent 13px,
-      rgba(148, 90, 50, 0.07) 13px,
-      rgba(148, 90, 50, 0.07) 18px,
-      transparent 18px,
-      transparent 37px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 29px,
-      rgba(8, 3, 1, 0.14) 29px,
-      rgba(8, 3, 1, 0.14) 32px,
-      rgba(190, 126, 76, 0.045) 32px,
-      rgba(190, 126, 76, 0.045) 48px,
-      transparent 48px,
-      transparent 71px
-    ),
-    /* Base bois noyer foncé */
-    linear-gradient(
-      180deg,
-      #27150c 0%,
-      #3b2214 22%,
-      #341d11 54%,
-      #25130b 82%,
-      #160b06 100%
-    );
+  contain: layout style;
+  /* Halo lumineux chaud du spot centré au-dessus de chaque tableau (la boiserie vient de .hall-wall-body) */
+  background-image: radial-gradient(
+    ellipse 72% 46% at 50% 0%,
+    rgba(255, 214, 152, 0.24) 0%,
+    rgba(255, 194, 118, 0.09) 42%,
+    transparent 74%
+  );
   /* Joint architectural vertical entre deux panneaux de boiserie */
   border-left: 2px solid rgba(10, 4, 2, 0.72);
   box-shadow: inset 1px 0 0 rgba(196, 134, 86, 0.1);
@@ -1648,21 +1594,13 @@ button {
   padding: 10px;
   border-radius: 3px;
   cursor: pointer;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(15, 7, 3, 0.14) 0px,
-      rgba(15, 7, 3, 0.14) 2px,
-      transparent 2px,
-      transparent 6px
-    ),
-    linear-gradient(
-      145deg,
-      #6E4229 0%,
-      #4A2A18 28%,
-      #341C10 68%,
-      #221108 100%
-    );
+  background: linear-gradient(
+    145deg,
+    #6E4229 0%,
+    #4A2A18 28%,
+    #341C10 68%,
+    #221108 100%
+  );
   border-top: 1px solid rgba(255, 214, 168, 0.34);
   border-left: 1px solid rgba(255, 200, 145, 0.2);
   border-right: 1px solid rgba(8, 3, 1, 0.85);
@@ -1947,11 +1885,14 @@ button {
   bottom: calc(var(--carpet-h) + 98px);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
   z-index: 12;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.85rem;
+  white-space: nowrap;
   transition: opacity 0.25s ease;
 }
 
@@ -1967,6 +1908,8 @@ button {
   letter-spacing: 0.14em;
   color: rgba(243, 213, 141, 0.82);
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .corridor-dots {
@@ -2152,30 +2095,15 @@ button {
 .hall-carpet-plane {
   position: absolute;
   top: 0;
-  left: -40%;
-  width: 180%;
-  height: 300%;
+  left: -25%;
+  width: 150%;
+  height: 220%;
   transform-origin: top center;
   transform: rotateX(62deg) translate3d(0, 0, 0);
-  will-change: transform;
   background-color: #1A130E;
-  /* Dalles carrées parfaites (bay-step / 3) projetées en 3D → lignes de fuite et cercles réalistes */
-  background-image:
-    radial-gradient(
-      circle at 50% 50%,
-      transparent 31%,
-      rgba(210, 182, 136, 0.34) 33%,
-      rgba(210, 182, 136, 0.34) 36.5%,
-      transparent 38.5%
-    ),
-    linear-gradient(90deg, rgba(206, 178, 132, 0.34) 1.5px, transparent 1.5px),
-    linear-gradient(0deg, rgba(206, 178, 132, 0.34) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 28% 35%, rgba(72, 50, 34, 0.35) 0%, transparent 65%);
-  background-size:
-    var(--carpet-tile) var(--carpet-tile),
-    var(--carpet-tile) var(--carpet-tile),
-    var(--carpet-tile) var(--carpet-tile),
-    calc(var(--carpet-tile) * 2) calc(var(--carpet-tile) * 2);
+  /* Tuile SVG légère pré-rastérisée GPU : même motif moquette géométrique, 10x plus rapide */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%231A130E'/%3E%3Cpath d='M0 0h96v2H0zM0 0v96h2V0z' fill='rgba(206,178,132,0.34)'/%3E%3Ccircle cx='48' cy='48' r='31' fill='none' stroke='rgba(210,182,136,0.34)' stroke-width='3.5'/%3E%3C/svg%3E");
+  background-size: var(--carpet-tile) var(--carpet-tile);
   background-position: center top;
 }
 
@@ -2206,7 +2134,7 @@ button {
       rgba(5, 3, 2, 0.78) 0%,
       rgba(5, 3, 2, 0.18) 24%,
       rgba(5, 4, 4, 0.08) 72%,
-      #090A0F 100%
+      rgba(9, 10, 15, 0.42) 100%
     ),
     linear-gradient(
       90deg,
@@ -2293,6 +2221,7 @@ button {
 /* --- SALLE EN BRIQUE NOIRE INDUSTRIELLE & BORNES D'ARCADE --- */
 .arcade-room {
   position: relative;
+  z-index: 5;
   padding: 2.35rem 0 0;
   background:
     radial-gradient(ellipse 75% 42% at 50% 4%, rgba(245, 158, 11, 0.14) 0%, transparent 64%),
@@ -2303,18 +2232,14 @@ button {
     inset -70px 0 90px rgba(0, 0, 0, 0.55);
 }
 
-/* Mur en brique noire mate à joints gris fins (piliers/murs de salle_jeux.jpeg) */
+/* Mur en brique noire mate à joints gris fins (tuile SVG légère pré-rastérisée GPU) */
 .arcade-brick-wall {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background-image:
-    linear-gradient(0deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 100% 24px, 56px 48px, 56px 48px;
-  background-position: 0 0, 0 0, 28px 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cpath d='M0 0h56v1H0zM0 24h56v1H0zM0 0v24h1V0zM28 24v24h1V24z' fill='rgba(255,255,255,0.052)'/%3E%3C/svg%3E");
+  background-size: 56px 48px;
   opacity: 0.72;
 }
 
@@ -2432,6 +2357,26 @@ button {
   z-index: 6;
   transform: translateY(16px);
 }
+
+.arcade-carousel-btn {
+  display: none;
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 34px;
+  height: 60px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  background: rgba(10, 10, 14, 0.92);
+  color: #FDE68A;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.arcade-carousel-btn.prev { left: 4px; }
+.arcade-carousel-btn.next { right: 4px; }
 
 /* --- PORTES INTER-SALLES 3D (ADAPTÉES AU STYLE DE CHAQUE SALLE) --- */
 .room-door {
@@ -3016,26 +2961,16 @@ button {
 .arcade-floor-plane {
   position: absolute;
   top: 0;
-  left: -35%;
-  width: 170%;
-  height: 290%;
+  left: -22%;
+  width: 144%;
+  height: 220%;
   transform-origin: top center;
   transform: rotateX(60deg);
   background-color: #C77E0E;
-  /* Damier pixélisé jaune-ambre / gris anthracite inspiré de salle_jeux.jpeg */
-  background-image:
-    repeating-conic-gradient(
-      rgba(26, 29, 40, 0.88) 0% 25%,
-      transparent 0% 50%
-    ),
-    repeating-conic-gradient(
-      rgba(245, 158, 11, 0.52) 0% 25%,
-      rgba(180, 95, 10, 0.42) 0% 50%
-    ),
-    linear-gradient(90deg, rgba(15, 17, 24, 0.32) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(15, 17, 24, 0.32) 1px, transparent 1px);
-  background-size: 136px 136px, 68px 68px, 68px 68px, 68px 68px;
-  background-position: 0 0, 34px 34px, 0 0, 0 0;
+  /* Damier SVG léger pré-rastérisé GPU (remplace repeating-conic-gradient coûteux) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='136' viewBox='0 0 136 136'%3E%3Crect width='136' height='136' fill='%23C77E0E'/%3E%3Crect x='0' y='0' width='68' height='68' fill='%231A1D28' fill-opacity='0.9'/%3E%3Crect x='68' y='68' width='68' height='68' fill='%231A1D28' fill-opacity='0.9'/%3E%3Crect x='68' y='0' width='68' height='68' fill='%23F59E0B' fill-opacity='0.34'/%3E%3Crect x='0' y='68' width='68' height='68' fill='%23B45F0A' fill-opacity='0.34'/%3E%3Cpath d='M0 0h136v1H0zM0 68h136v1H0zM0 0v136h1V0zM68 0v136h1V0z' fill='rgba(15,17,24,0.38)'/%3E%3C/svg%3E");
+  background-size: 136px 136px;
+  background-position: center top;
 }
 
 /* Reflets néon colorés projetés par les 4 bornes sur le sol damier */
@@ -3060,8 +2995,8 @@ button {
       180deg,
       rgba(6, 7, 11, 0.78) 0%,
       rgba(6, 7, 11, 0.18) 22%,
-      rgba(9, 11, 16, 0.2) 66%,
-      #090B10 100%
+      rgba(9, 11, 16, 0.14) 68%,
+      rgba(9, 11, 16, 0.42) 100%
     ),
     linear-gradient(
       90deg,
@@ -3193,7 +3128,9 @@ button {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .hud-led-dot {
@@ -3212,10 +3149,12 @@ button {
   letter-spacing: 0.12em;
   color: var(--cab-neon);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hud-sep {
   color: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
 }
 
 .hud-passion-name {
@@ -3224,6 +3163,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #FFFFFF;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3251,6 +3191,8 @@ button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .arcade-hud-switch {
@@ -3276,6 +3218,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
@@ -4285,7 +4229,58 @@ button {
 /* --- RAYON 1 : PROFIL --- */
 .profile-showcase {
   justify-content: flex-start;
-  gap: 0.72rem;
+  gap: 0;
+  padding-bottom: 2.15rem;
+}
+
+.profile-scroll-area {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.35rem;
+  padding-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.42) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+}
+
+.profile-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.profile-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.42);
+  border-radius: 4px;
+}
+
+.concession-profile-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.concession-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FDE68A;
+}
+
+.concession-profile-text {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  font-weight: 400;
+  color: rgba(241, 245, 249, 0.92);
 }
 
 /* Photo sur les affiches projets : cadrage adapté selon format paysage ou portrait */
@@ -4519,6 +4514,38 @@ button {
   border-radius: 10px;
 }
 
+.concession-future-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(251, 191, 36, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.concession-future-label {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #FDE68A;
+}
+
+.concession-future-text {
+  font-size: 0.61rem;
+  line-height: 1.24;
+  color: rgba(241, 245, 249, 0.88);
+}
+
+.cm-grid-1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
 .profile-avatar-thumb {
   width: 44px;
   height: 44px;
@@ -4616,7 +4643,8 @@ button {
 .concession-bio-lead {
   position: relative;
   z-index: 2;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
+  line-height: 1.32;
   font-weight: 500;
   color: rgba(248, 250, 252, 0.92);
   line-height: 1.38;
@@ -4873,36 +4901,16 @@ button {
 .concession-parquet-plane {
   position: absolute;
   top: 0;
-  left: -35%;
-  width: 170%;
-  height: 310%;
+  left: -22%;
+  width: 144%;
+  height: 220%;
   transform-origin: top center;
   transform: rotateX(62deg) translate3d(0, 0, 0);
-  will-change: transform;
-  background-color: #6B4A2E;
+  background-color: #5D3E25;
   background-image:
-    /* Lames longitudinales fuyantes en perspective */
-    repeating-linear-gradient(
-      90deg,
-      rgba(24, 13, 5, 0.56) 0px,
-      rgba(24, 13, 5, 0.56) 2px,
-      rgba(214, 162, 108, 0.22) 2px,
-      rgba(168, 120, 74, 0.12) 44px,
-      rgba(22, 11, 4, 0.44) 44px,
-      rgba(22, 11, 4, 0.44) 46px,
-      rgba(148, 102, 60, 0.14) 46px,
-      rgba(198, 148, 96, 0.22) 94px
-    ),
-    /* Joints transversaux des lames */
-    repeating-linear-gradient(
-      0deg,
-      rgba(18, 10, 4, 0.42) 0px,
-      rgba(18, 10, 4, 0.42) 2px,
-      transparent 2px,
-      transparent 112px
-    ),
-    /* Chaleur globale du parquet chêne lumineux */
-    linear-gradient(180deg, #4E351F 0%, #7C5837 28%, #634429 66%, #291B10 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='112' viewBox='0 0 94 112'%3E%3Crect width='94' height='112' fill='%236B4A2E'/%3E%3Crect x='2' y='0' width='42' height='112' fill='%23875F3B' fill-opacity='0.36'/%3E%3Crect x='46' y='0' width='48' height='112' fill='%23785334' fill-opacity='0.28'/%3E%3Crect x='0' y='0' width='2' height='112' fill='%23180D05' fill-opacity='0.55'/%3E%3Crect x='44' y='0' width='2' height='112' fill='%23160B04' fill-opacity='0.44'/%3E%3Crect x='0' y='0' width='94' height='2' fill='%23120A04' fill-opacity='0.42'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(78, 53, 31, 0.35) 0%, rgba(41, 27, 16, 0.65) 100%);
+  background-size: 94px 112px, 100% 100%;
 }
 
 /* Faisceaux obliques de lumière chaude sur le parquet (signature salle_boissons.jpg) */
@@ -5714,7 +5722,7 @@ button {
   inset: 0;
   z-index: 1000;
   background: rgba(4, 5, 7, 0.93);
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: center;
   padding: 1.5rem;
@@ -5725,6 +5733,7 @@ button {
 }
 
 .modal-backdrop.open {
+  display: flex;
   opacity: 1;
   visibility: visible;
   pointer-events: all;
@@ -5904,6 +5913,16 @@ button {
   margin-bottom: 1.75rem;
 }
 
+.modal-grid.is-single-col {
+  grid-template-columns: 1fr;
+}
+
+.modal-grid.is-single-col .modal-block {
+  max-width: 68ch;
+  margin: 0 auto;
+  text-align: center;
+}
+
 .modal-block h4 {
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -6020,7 +6039,7 @@ button {
   }
 
   #cinema-room {
-    height: 100svh;
+    height: 100%;
   }
 
   .cinema-viewport {
@@ -6028,8 +6047,8 @@ button {
   }
 
   .hall-section {
-    height: 100svh;
-    min-height: 560px;
+    height: 100%;
+    min-height: 0;
     scroll-margin-top: 0;
   }
 
@@ -6139,23 +6158,51 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .arcade-hud-center,
+  .arcade-hud-switch,
+  .arcade-hud-center {
+    display: none !important;
+  }
+
+  .arcade-hud-top {
+    padding: 0.65rem 0.85rem;
+    gap: 0.6rem;
+  }
+
+  .arcade-hud-left {
+    gap: 0.45rem;
+  }
+
+  .hud-passion-name {
+    font-size: 0.92rem;
+    letter-spacing: 0.05em;
+  }
+
+  .arcade-exit-btn {
+    padding: 0.34rem 0.62rem;
+    font-size: 0.66rem;
+  }
+
   .arcade-ceiling {
-    height: 30px;
+    height: 64px;
+    flex-shrink: 0;
   }
 
   .arcade-room {
-    padding: 0.65rem 0 0.45rem;
+    padding: 0.75rem 0 0;
   }
 
   .arcade-header {
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
     padding-bottom: 0.45rem;
     gap: 0.45rem;
   }
 
   .arcade-neon-cluster {
     display: none;
+  }
+
+  .arcade-carousel-btn {
+    display: flex;
   }
 
   .arcade-cabinets-grid {
@@ -6167,13 +6214,13 @@ button {
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 0.25rem 1rem 0.55rem;
+    padding: 0.25rem 1rem 0;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    transform: none !important;
+    transform: translateY(3px) !important;
   }
 
   .arcade-cabinets-grid::-webkit-scrollbar {
@@ -6197,8 +6244,8 @@ button {
   }
 
   .cab-monitor {
-    padding: 0.7rem 0.65rem;
-    aspect-ratio: 4 / 3;
+    padding: 0.75rem 0.65rem;
+    aspect-ratio: 4 / 4.25;
   }
 
   .cab-monitor-icon {
@@ -6216,7 +6263,8 @@ button {
   }
 
   .arcade-floor {
-    height: 44px;
+    height: clamp(74px, 12vh, 102px);
+    flex-shrink: 0;
   }
 
   .arcade-key-hint {
@@ -6310,7 +6358,7 @@ button {
   }
 
   .nav-menu-backdrop {
-    display: block;
+    display: none;
     position: fixed;
     inset: 0;
     z-index: 45;
@@ -6322,6 +6370,7 @@ button {
   }
 
   .nav-menu-backdrop.is-open {
+    display: block;
     opacity: 1;
     visibility: visible;
     pointer-events: all;
@@ -6484,25 +6533,22 @@ button {
   .filter-pills {
     width: 100%;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .filter-pills::-webkit-scrollbar {
-    display: none;
+    overflow-x: visible;
+    gap: clamp(0.2rem, 1vw, 0.36rem);
+    padding-bottom: 0;
   }
 
   .filter-pill {
     flex-shrink: 0;
-    font-size: 0.72rem;
-    padding: 0.4rem 0.78rem;
-    min-height: 36px;
+    font-size: clamp(0.56rem, 2.55vw, 0.7rem);
+    padding: 0.32rem clamp(0.36rem, 1.8vw, 0.62rem);
+    letter-spacing: 0.02em;
+    min-height: 30px;
+    white-space: nowrap;
   }
 
   .poster-bay {
-    padding: 8.6rem calc(var(--poster-gap) / 2) 3.1rem;
+    padding: clamp(8.3rem, 17.5vh, 9.6rem) calc(var(--poster-gap) / 2) 3.1rem;
   }
 
   .hall-wall-body::before {
@@ -6510,7 +6556,12 @@ button {
   }
 
   .hall-corridor-status {
-    bottom: calc(var(--carpet-h) + 10px);
+    bottom: calc(var(--carpet-h) + 12px);
+    gap: 0.6rem;
+  }
+
+  .corridor-dots {
+    gap: 0.36rem;
   }
 
   .hall-nav-btn {
@@ -6547,18 +6598,20 @@ button {
   }
 
   .arcade-hud-switch,
-  .arcade-hud-center {
-    display: none;
+  .arcade-hud-center,
+  .hud-slot,
+  .hud-sep {
+    display: none !important;
   }
 
   .arcade-fullscreen-frame {
     width: 96vw;
-    height: 90dvh;
+    height: min(92dvh, calc(100dvh - 16px));
   }
 
   .arcade-hud-top {
-    padding: 0.65rem 0.9rem;
-    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    gap: 0.55rem;
   }
 
   .arcade-stage-tabs {
@@ -6777,15 +6830,16 @@ button {
 
   .arcade-ceiling {
     flex-shrink: 0;
-    height: clamp(34px, 4.2vh, 46px);
+    height: clamp(54px, 6.2vh, 66px);
   }
 
   .arcade-room {
     flex: 1 1 auto;
     min-height: 0;
-    padding-top: 0.25rem;
+    padding: 0.45rem 0 0;
     display: flex;
     flex-direction: column;
+    z-index: 5;
   }
 
   .arcade-inner {
@@ -6794,22 +6848,22 @@ button {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .arcade-header {
     flex-shrink: 0;
-    margin-bottom: clamp(0.25rem, 0.7vh, 0.6rem);
-    padding-bottom: 0.25rem;
+    margin-bottom: clamp(0.35rem, 1vh, 0.85rem);
+    padding-bottom: 0.35rem;
   }
 
-  /* Bornes plus larges aux proportions équilibrées (~320x530px) + portes latérales alignées */
+  /* Bornes et portes posées directement au contact du sol damier (zéro lévitation) */
   .arcade-stage-row {
     flex: 1 1 auto;
     min-height: 0;
-    max-height: clamp(400px, 59vh, 520px);
+    max-height: clamp(410px, 64vh, 560px);
     align-items: flex-end;
-    margin-top: 0;
+    margin-top: auto;
   }
 
   .arcade-cabinets-grid {
@@ -6817,7 +6871,12 @@ button {
     align-items: stretch;
     margin-top: 0;
     gap: clamp(0.8rem, 1.25vw, 1.3rem);
-    transform: translateY(-20px);
+    transform: translateY(4px);
+  }
+
+  .room-door-arcade {
+    height: clamp(320px, 48vh, 430px);
+    transform: translateY(4px);
   }
 
   .arcade-cabinet {
@@ -7128,8 +7187,19 @@ button {
   }
 
   .concession-bio-lead {
-    font-size: 0.68rem;
-    line-height: 1.3;
+    font-size: 0.57rem;
+    line-height: 1.2;
+  }
+
+  .concession-future-block {
+    margin-top: 0.16rem;
+    padding-top: 0.18rem;
+    gap: 0.08rem;
+  }
+
+  .concession-future-text {
+    font-size: 0.56rem;
+    line-height: 1.19;
   }
 
   .concession-bio-text {
@@ -7245,11 +7315,20 @@ button {
 /* ==========================================================================
    OPTIMISATIONS PERFORMANCE : PAUSE HORS ÉCRAN & MODE FLUIDE
    ========================================================================== */
-.is-offscreen,
-.is-offscreen *,
-.is-offscreen *::before,
-.is-offscreen *::after {
+/* Pause ciblée des animations CSS hors écran (sans sélecteur universel * coûteux) */
+.is-offscreen .screen-projector-beam,
+.is-offscreen .screen-rec-dot,
+.is-offscreen .screen-reel-slide,
+.is-offscreen .arcade-neon-sign,
+.is-offscreen .arcade-neon-strip,
+.is-offscreen .arcade-press-start,
+.is-offscreen .cab-press-start,
+.is-offscreen .marquee-bulbs {
   animation-play-state: paused !important;
+}
+
+.hall-corridor-viewport {
+  contain: strict;
 }
 
 /* Masquer toutes les barres de scroll visibles tout en conservant le défilement */
@@ -7308,8 +7387,64 @@ body.perf-light .seat-row {
 
 body.perf-light .hall-carpet-plane,
 body.perf-light .arcade-floor-plane,
-body.perf-light .concession-parquet-plane {
+body.perf-light .concession-parquet-plane,
+body.perf-light .concession-room-stage [data-depth] {
   will-change: auto !important;
+}
+
+body.perf-light .cab-monitor-icon,
+body.perf-light .screen-logo,
+body.perf-light .screen-title,
+body.perf-light .poster-photo,
+body.perf-light .poster-illustration,
+body.perf-light .screen-reel-slide,
+body.perf-light .cab-monitor-photo,
+body.perf-light .arcade-hero-photo {
+  filter: none !important;
+}
+
+body.perf-light .hall-wall-track {
+  will-change: auto !important;
+}
+
+/* Supprime les ~400 box-shadow floutés (passes GPU Dawn/D3D11) tout en gardant les bordures nettes */
+body.perf-light #cinema-room *,
+body.perf-light #projets *,
+body.perf-light #ia-cabine *,
+body.perf-light #passions *,
+body.perf-light #profil * {
+  box-shadow: none !important;
+}
+
+body.perf-light .arcade-room,
+body.perf-light .arcade-ceiling,
+body.perf-light .arcade-pillar {
+  box-shadow: none !important;
+}
+
+/* Allège les ~200 micro-dégradés imbriqués dans les 24 travées/banquettes du Hall (même rendu visuel) */
+body.perf-light .poster-frame-bevel {
+  background: #1C1009 !important;
+}
+
+body.perf-light .poster-mat {
+  background: #140C07 !important;
+}
+
+body.perf-light .poster-card {
+  background: #3B2113 !important;
+}
+
+body.perf-light .bench-cushion {
+  background: #5E1418 !important;
+}
+
+body.perf-light .bench-tuft {
+  background: #360A0D !important;
+}
+
+body.perf-light .marquee-bulbs {
+  background: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -7319,28 +7454,283 @@ body.perf-light .concession-parquet-plane {
   .arcade-press-start {
     animation: none !important;
   }
+
+  .rooms-track,
+  .room-slot {
+    transition: none !important;
+  }
 }
 
-/* Scroll 100% natif GPU (sans scroll-snap CSS saccadé ; recalage doux géré en JS après arrêt) */
-html {
+/* ==========================================================================
+   ARCHITECTURE DE NAVIGATION PAR SALLES :
+   - MODE DECK (PC / Deck GPU) : 4 calques GPU indépendants pré-rastérisés
+     (zéro visibility toggle, zéro freeze à la transition, 60/120 FPS)
+   - MODE SNAP (Mobile Hybride) : conteneur dédié 100% natif CSS Scroll Snap
+   ========================================================================== */
+.rooms-viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-hall);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rooms-viewport::-webkit-scrollbar,
+.room-slot::-webkit-scrollbar {
+  display: none;
+}
+
+.rooms-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.room-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  contain: layout style;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* --- MODE DECK GPU (calques 100% indépendants sur le compositeur GPU) --- */
+html.mode-deck .rooms-viewport {
+  overflow: hidden;
+}
+
+html.mode-deck .rooms-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: none !important;
+  transition: none !important;
+}
+
+html.mode-deck .room-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  contain: strict;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.mode-deck .room-slot.is-touch-transition {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.mode-deck .room-slot.is-instant,
+html.mode-deck .room-slot.is-dragging {
+  transition: none !important;
+}
+
+html.mode-deck .room-slot.is-room-active {
+  pointer-events: auto;
+  z-index: 2;
+}
+
+html.mode-deck .room-slot.is-room-leaving {
+  z-index: 1;
+}
+
+html.mode-deck .room-slot-cinema,
+html.mode-deck .room-slot-projets,
+html.mode-deck .room-slot-passions,
+html.mode-deck .room-slot-ia {
+  overflow: hidden;
+}
+
+/* --- MODE SNAP NATIF (Conteneur dédié 100% compositeur GPU sur mobile, sans bloquer iOS 26) --- */
+html.mode-snap,
+html.mode-snap body {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100%;
+  overflow: visible;
   scroll-snap-type: none;
 }
 
-@media (min-width: 901px) and (min-height: 600px) {
-  #cinema-room {
-    height: 118vh;
+html.mode-snap .rooms-viewport {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  background: transparent;
+}
+
+html.mode-snap .rooms-track {
+  height: 100%;
+  overflow: visible;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+
+html.mode-snap .room-slot {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+  pointer-events: auto;
+}
+
+html.mode-snap .room-slot-cinema,
+html.mode-snap .room-slot-projets,
+html.mode-snap .room-slot-passions,
+html.mode-snap .room-slot-ia {
+  height: 100%;
+  overflow: hidden;
+}
+
+html.mode-snap .room-slot-profil {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+html.mode-snap.modal-open .rooms-viewport {
+  overflow-y: hidden !important;
+  pointer-events: none;
+}
+
+/* Harmonisation des hauteurs de salles dans .room-slot */
+.room-slot #cinema-room {
+  height: 100%;
+  min-height: 0;
+}
+
+.room-slot .cinema-viewport {
+  position: relative;
+  height: 100%;
+}
+
+.room-slot .hall-section {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (min-width: 901px) and (min-height: 620px) {
+  .room-slot .hall-section,
+  .room-slot .booth-section,
+  .room-slot .arcade-section {
+    height: 100%;
+  }
+
+  .room-slot .profile-section.concession-section {
+    height: calc(100% - 38px);
   }
 }
 
 @media (max-width: 900px), (pointer: coarse) {
-  #cinema-room {
-    height: 100svh;
-    min-height: 580px;
+  .top-nav {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
   }
 
-  .cinema-viewport {
-    position: relative;
+  .room-slot #cinema-room,
+  .room-slot .hall-section,
+  .room-slot .arcade-section {
     height: 100%;
+    min-height: 0;
+  }
+
+  .room-slot .arcade-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .room-slot .arcade-room {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0 0;
+    z-index: 5;
+  }
+
+  .room-slot .arcade-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .room-slot .arcade-stage-row {
+    margin-top: auto;
+    align-items: flex-end;
+    width: 100%;
+  }
+
+  .site-footer {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hall-section.is-native-x .hall-corridor-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    contain: layout style;
+  }
+
+  .hall-section.is-native-x .hall-wall-track {
+    transform: none !important;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .hall-section.is-native-x .posters-grid {
+    padding: 0 calc(50vw - (var(--poster-w) + var(--poster-gap)) / 2);
+  }
+
+  .hall-section.is-native-x .posters-grid.is-centered {
+    padding: 0;
+  }
+
+  .hall-section.is-native-x .poster-bay {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .hall-section.is-native-x .hall-carpet-plane {
+    transform: rotateX(62deg) translate3d(0, 0, 0) !important;
   }
 
   .hall-carpet,
@@ -7350,7 +7740,524 @@ html {
   }
 }
 
-html.modal-open {
-  scroll-snap-type: none !important;
-  scroll-behavior: auto !important;
+html.modal-open .rooms-viewport {
+  overflow-y: hidden !important;
+  pointer-events: none;
+}
+
+html.modal-open .room-slot {
+  overflow-y: hidden !important;
+}
+
+/* ==========================================================================
+   PELLICULE 35MM DORÉE : MON UTILISATION DE L'IA (#ia-cabine)
+   Bande pellicule or brossé en gros plan (inspirée de la référence fournie),
+   cases noires avec un passage du texte par image, défilement horizontal
+   infini à 120 FPS (0 box-shadow, 0 filter, tuiles SVG légères).
+   ========================================================================== */
+.filmstrip-section {
+  position: relative;
+  z-index: 30;
+  contain: layout style;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(5.2rem, 9.5vh, 6.4rem) 0 clamp(1.4rem, 3vh, 2.2rem);
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 52%, rgba(212, 161, 67, 0.14) 0%, rgba(120, 82, 20, 0.05) 45%, transparent 74%),
+    linear-gradient(180deg, #040406 0%, #0C0B0A 32%, #0E0C0A 68%, #040406 100%);
+  border-top: 1px solid rgba(229, 193, 88, 0.24);
+  overflow: hidden;
+  --film-frame-w: clamp(320px, 34vw, 490px);
+  --film-frame-h: clamp(320px, 46vh, 420px);
+  --film-divider-w: clamp(12px, 1.1vw, 16px);
+  --film-rail-h: clamp(46px, 6.4vh, 60px);
+}
+
+.filmstrip-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #040406 0%, transparent 11%, transparent 89%, #040406 100%);
+  z-index: 4;
+}
+
+/* Pellicules 35mm dorées croisées en arrière-plan (CSS pur ultra-léger 120 FPS) */
+.filmstrip-bg-ribbons {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.filmstrip-bg-ribbon {
+  position: absolute;
+  left: -12%;
+  width: 124%;
+  height: 112px;
+  opacity: 1;
+  background-color: #0D0C0A;
+  background-image:
+    repeating-linear-gradient(90deg, #9A7228 0px, #9A7228 7px, #090807 7px, #090807 19px, #9A7228 19px, #9A7228 26px),
+    repeating-linear-gradient(90deg, #9A7228 0px, #9A7228 7px, #090807 7px, #090807 19px, #9A7228 19px, #9A7228 26px),
+    linear-gradient(180deg, #B98C36 0px, #8F6820 19px, transparent 19px, transparent calc(100% - 19px), #8F6820 calc(100% - 19px), #5E4212 100%),
+    repeating-linear-gradient(90deg, #A37A2C 0px, #A37A2C 6px, #0E0D0B 6px, #0E0D0B 118px);
+  background-repeat: repeat-x, repeat-x, no-repeat, repeat-x;
+  background-size: 26px 10px, 26px 10px, 100% 100%, 118px 100%;
+  background-position: 0 5px, 0 calc(100% - 5px), 0 0, 0 0;
+  border-top: 1.5px solid #C9A04A;
+  border-bottom: 1.5px solid #7E5A1B;
+}
+
+.filmstrip-bg-ribbon.r1 {
+  top: 4%;
+  height: 92px;
+  transform: rotate(-7.5deg);
+}
+
+.filmstrip-bg-ribbon.r2 {
+  top: 16%;
+  height: 118px;
+  transform: rotate(5.2deg);
+}
+
+.filmstrip-bg-ribbon.r3 {
+  bottom: 11%;
+  height: 126px;
+  transform: rotate(-4.5deg);
+}
+
+.filmstrip-bg-ribbon.r4 {
+  bottom: -2%;
+  height: 88px;
+  transform: rotate(6.8deg);
+}
+
+.filmstrip-header {
+  position: relative;
+  z-index: 6;
+  text-align: center;
+  padding: clamp(0.48rem, 1.1vh, 0.72rem) clamp(1.25rem, 2.6vw, 2.1rem);
+  margin: 0 1rem clamp(1rem, 2.2vh, 1.6rem);
+  border-radius: 10px;
+  background: rgba(7, 7, 9, 0.94);
+  border: 1.5px solid rgba(229, 193, 88, 0.48);
+}
+
+.filmstrip-kicker {
+  color: #F3D58D;
+  margin-bottom: 0.2rem;
+}
+
+.filmstrip-title {
+  margin-bottom: 0;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  color: #FFFFFF;
+}
+
+/* Scène pleine largeur tenant la pellicule en gros plan */
+.filmstrip-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.filmstrip-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.filmstrip-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.filmstrip-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Rails or brossé avec perforations rectangulaires noires (CSS pur ultra-léger 120 FPS) */
+.filmstrip-rail {
+  position: relative;
+  width: 100%;
+  height: var(--film-rail-h);
+  flex-shrink: 0;
+  background-color: #D4A143;
+  background-image:
+    linear-gradient(180deg, #9B6E1D 0%, #E7BC63 14%, #FBEAB8 26%, transparent 26%, transparent 74%, #8C6116 74%, #C99436 88%, #E5C158 100%),
+    repeating-linear-gradient(90deg, #C99436 0px, #C99436 14px, #070709 14px, #070709 42px, #C99436 42px, #C99436 56px);
+}
+
+.filmstrip-rail.top {
+  border-top: 2px solid #FFF2CC;
+  border-bottom: 2px solid #6B480F;
+}
+
+.filmstrip-rail.bottom {
+  border-top: 2px solid #6B480F;
+  border-bottom: 2px solid #FFF2CC;
+}
+
+/* Rangée horizontale des cadres noirs séparés par des montants en or */
+.filmstrip-frames {
+  display: flex;
+  align-items: stretch;
+  background: linear-gradient(180deg, #B8862D 0%, #FBEAB8 35%, #D4A143 68%, #8F651C 100%);
+  padding: 0;
+}
+
+.film-frame {
+  flex: 0 0 var(--film-frame-w);
+  width: var(--film-frame-w);
+  min-height: var(--film-frame-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 2.2vh, 1.65rem) clamp(1.25rem, 2vw, 1.85rem);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.03) 0%, transparent 45%),
+    linear-gradient(180deg, #09090C 0%, #101014 52%, #08080B 100%);
+  border-right: var(--film-divider-w) solid #D4A143;
+  color: #F8FAFC;
+  position: relative;
+}
+
+.film-frame > * {
+  opacity: 0.42;
+  transition: opacity 0.28s ease;
+}
+
+.film-frame.is-active-frame > * {
+  opacity: 1;
+}
+
+.film-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--film-divider-w) * -0.58);
+  width: 3px;
+  background: #FBEAB8;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.film-frame.is-active-frame {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(229, 193, 88, 0.1) 0%, transparent 65%),
+    linear-gradient(180deg, #0D0D11 0%, #14141A 52%, #09090D 100%);
+}
+
+.film-frame-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.film-frame-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(243, 213, 141, 0.78);
+  text-transform: uppercase;
+}
+
+.film-frame-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.56rem;
+  border-radius: 999px;
+  color: #FDE68A;
+  background: rgba(212, 161, 67, 0.14);
+  border: 1px solid rgba(229, 193, 88, 0.36);
+}
+
+.film-frame-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.72rem;
+}
+
+.film-frame-title {
+  font-family: var(--font-poster);
+  font-size: clamp(1.18rem, 1.55vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: #FFFFFF;
+}
+
+.film-frame-text {
+  font-size: clamp(0.88rem, 0.98vw, 0.98rem);
+  line-height: 1.62;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.film-frame-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(229, 193, 88, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: rgba(243, 213, 141, 0.52);
+  text-transform: uppercase;
+}
+
+/* Flèches latérales dorées placées sur les bords de la pellicule */
+.filmstrip-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  width: 48px;
+  height: 84px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(243, 213, 141, 0.72);
+  background: rgba(10, 9, 8, 0.92);
+  color: #FDE68A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.filmstrip-nav-btn:hover {
+  background: rgba(42, 31, 13, 0.96);
+  border-color: #FFF2CC;
+}
+
+.filmstrip-nav-btn.prev {
+  left: clamp(0.65rem, 1.8vw, 1.5rem);
+}
+
+.filmstrip-nav-btn.next {
+  right: clamp(0.65rem, 1.8vw, 1.5rem);
+}
+
+/* Barre de statut bas : 01 / 07 + points dorés */
+.filmstrip-status {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: clamp(1rem, 2.4vh, 1.7rem);
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(8, 8, 10, 0.92);
+  border: 1px solid rgba(229, 193, 88, 0.32);
+  white-space: nowrap;
+}
+
+.filmstrip-counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #F3D58D;
+  flex-shrink: 0;
+}
+
+.filmstrip-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.filmstrip-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 224, 175, 0.22);
+  border: 1px solid rgba(229, 193, 88, 0.34);
+  cursor: pointer;
+  transition: width 0.22s ease, background 0.22s ease;
+}
+
+.filmstrip-dot.is-active {
+  width: 24px;
+  background: linear-gradient(90deg, #D4A143 0%, #FBEAB8 100%);
+  border-color: #FFF2CC;
+}
+
+.filmstrip-hint {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(226, 232, 240, 0.56);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* --- MODE MOBILE / TACTILE : SCROLL HORIZONTAL NATIF 120 FPS + BOUCLE --- */
+.filmstrip-section.is-native-x .filmstrip-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: default;
+}
+
+.filmstrip-section.is-native-x .filmstrip-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.filmstrip-section.is-native-x .filmstrip-track {
+  will-change: auto;
+  transform: none !important;
+}
+
+.filmstrip-section.is-native-x .film-frame {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .filmstrip-section {
+    height: 100%;
+    max-height: 100%;
+    padding: max(4.35rem, 68px) 0 max(0.75rem, env(safe-area-inset-bottom));
+    --film-frame-w: calc(100vw - 56px);
+    --film-frame-h: clamp(220px, 50vh, 420px);
+    --film-divider-w: 10px;
+    --film-rail-h: clamp(24px, 4vh, 34px);
+    justify-content: space-between;
+  }
+
+  .filmstrip-ambient,
+  .filmstrip-hint {
+    display: none;
+  }
+
+  .filmstrip-bg-ribbon.r1 { top: 6%; height: 64px; opacity: 1; }
+  .filmstrip-bg-ribbon.r2 { display: none; }
+  .filmstrip-bg-ribbon.r3 { bottom: 10%; height: 74px; opacity: 1; }
+  .filmstrip-bg-ribbon.r4 { bottom: -1%; height: 60px; opacity: 1; }
+
+  .filmstrip-header {
+    flex-shrink: 0;
+    padding: 0.36rem 1.05rem;
+    margin: 0 0.75rem 0.45rem;
+  }
+
+  .filmstrip-title {
+    font-size: clamp(1.22rem, 5vw, 1.58rem);
+  }
+
+  .filmstrip-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+  }
+
+  .filmstrip-rail {
+    background-image:
+      linear-gradient(180deg, #9B6E1D 0%, #E7BC63 14%, #FBEAB8 25%, transparent 25%, transparent 75%, #8C6116 75%, #C99436 88%, #E5C158 100%),
+      repeating-linear-gradient(90deg, #C99436 0px, #C99436 10px, #070709 10px, #070709 30px, #C99436 30px, #C99436 40px);
+  }
+
+  .film-frame {
+    height: var(--film-frame-h);
+    min-height: 0;
+    padding: clamp(0.75rem, 1.8vh, 1.15rem) 1rem;
+  }
+
+  .film-frame-meta {
+    margin-bottom: 0.42rem;
+  }
+
+  .film-frame-body {
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(229, 193, 88, 0.35) transparent;
+    gap: 0.42rem;
+  }
+
+  .film-frame-body::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .film-frame-body::-webkit-scrollbar-thumb {
+    background: rgba(229, 193, 88, 0.35);
+    border-radius: 3px;
+  }
+
+  .film-frame-title {
+    font-size: clamp(0.98rem, 4.2vw, 1.16rem);
+  }
+
+  .film-frame-text {
+    font-size: clamp(0.75rem, 3.35vw, 0.88rem);
+    line-height: 1.44;
+  }
+
+  .film-frame-foot {
+    margin-top: 0.5rem;
+    padding-top: 0.4rem;
+  }
+
+  .filmstrip-nav-btn {
+    width: 32px;
+    height: 58px;
+    border-radius: 6px;
+  }
+
+  .filmstrip-nav-btn.prev {
+    left: 4px;
+  }
+
+  .filmstrip-nav-btn.next {
+    right: 4px;
+  }
+
+  .filmstrip-status {
+    flex-shrink: 0;
+    margin-top: 0.45rem;
+    padding: 0.36rem 0.78rem;
+    gap: 0.55rem;
+  }
+
+  .filmstrip-dots {
+    gap: 0.36rem;
+  }
 }
